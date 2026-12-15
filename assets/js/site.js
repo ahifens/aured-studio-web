@@ -1,0 +1,139 @@
+(() => {
+  const d = document, root = d.documentElement;
+  root.classList.remove("no-js");
+
+  /* Iconos (trazados Lucide, ISC) */
+  const P = {
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    layout: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>',
+    cart: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+    target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    phone: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>',
+    code: '<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',
+    plug: '<path d="M12 22v-5M9 8V2M15 8V2M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>',
+    pen: '<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/>',
+    zap: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>'
+  };
+  const icon = (n, cls = "icon") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ""}</svg>`;
+  window.auredIcon = icon;
+  d.querySelectorAll("[data-icon]").forEach(el => { el.insertAdjacentHTML("afterbegin", icon(el.dataset.icon)); });
+
+  const logo = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="13.5" height="13.5" rx="4" fill="var(--color-text-primary)"/><rect x="9" y="9" width="13.5" height="13.5" rx="4" fill="var(--color-accent-default)"/><rect x="9" y="9" width="6" height="6" rx="1.5" fill="var(--color-bg-canvas)"/></svg>`;
+  const page = d.body.dataset.page || "";
+  const cur = p => (p === page ? ' aria-current="page"' : "");
+
+  /* Cabecera */
+  const header = d.querySelector("[data-header]");
+  if (header) header.outerHTML = `
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <header class="header" id="header">
+    <div class="container header__in">
+      <a class="brand" href="index.html" aria-label="Aured Studio, inicio">${logo}<span class="brand__name">aured <span>studio</span></span></a>
+      <nav class="nav" id="nav" aria-label="Principal">
+        <a href="index.html#servicios"${cur("servicios")}>Servicios</a>
+        <a href="index.html#trabajos"${cur("trabajos")}>Trabajos</a>
+        <a href="plantillas.html"${cur("plantillas")}>Plantillas</a>
+        <a href="index.html#proceso">Proceso</a>
+        <a href="encargar.html"${cur("encargar")}>Encargar</a>
+      </nav>
+      <div class="header__actions">
+        <button class="btn btn--ghost btn--sm theme-btn" type="button" aria-label="Cambiar tema">${icon("sun", "icon sun")}${icon("moon", "icon moon")}</button>
+        <a class="btn btn--primary btn--sm" href="encargar.html">Pide presupuesto</a>
+        <button class="btn btn--ghost btn--sm menu-btn" type="button" aria-controls="nav" aria-expanded="false" aria-label="Abrir menú">${icon("menu")}</button>
+      </div>
+    </div>
+  </header>`;
+
+  /* Pie */
+  const footer = d.querySelector("[data-footer]");
+  const c = (window.AURED || {}).contacto || {};
+  if (footer) footer.outerHTML = `
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div style="display:grid;gap:1rem;align-content:start">
+          <a class="brand" href="index.html">${logo}<span class="brand__name">aured <span>studio</span></span></a>
+          <p class="muted" style="max-width:22rem">Software con criterio. Diseñamos y desarrollamos productos digitales claros, rápidos y fiables.</p>
+        </div>
+        <div><h4>Estudio</h4><ul><li><a href="index.html#servicios">Servicios</a></li><li><a href="index.html#trabajos">Trabajos</a></li><li><a href="index.html#proceso">Proceso</a></li><li><a href="index.html#finapocket">FinaPocket</a></li></ul></div>
+        <div><h4>Contratar</h4><ul><li><a href="encargar.html">Web a medida</a></li><li><a href="plantillas.html">Plantillas</a></li><li><a href="mailto:${c.email}">${c.email}</a></li></ul></div>
+        <div><h4>Legal</h4><ul><li><a href="legal.html#aviso">Aviso legal</a></li><li><a href="legal.html#privacidad">Privacidad</a></li><li><a href="legal.html#cookies">Cookies</a></li></ul></div>
+      </div>
+      <div class="footer__bottom"><span>© ${new Date().getFullYear()} Aured Studio</span><span class="mono">Hecho a mano en ${c.ciudad}</span></div>
+    </div>
+  </footer>`;
+
+  /* Tema claro / oscuro */
+  const saved = localStorage.getItem("theme");
+  if (saved) root.dataset.theme = saved;
+  d.querySelector(".theme-btn")?.addEventListener("click", () => {
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    localStorage.setItem("theme", root.dataset.theme);
+  });
+
+  /* Menú móvil */
+  const nav = d.getElementById("nav"), mb = d.querySelector(".menu-btn");
+  const setMenu = open => { nav.classList.toggle("is-open", open); mb.setAttribute("aria-expanded", open); };
+  mb?.addEventListener("click", () => setMenu(!nav.classList.contains("is-open")));
+  nav?.addEventListener("click", e => e.target.closest("a") && setMenu(false));
+  d.addEventListener("keydown", e => e.key === "Escape" && nav?.classList.contains("is-open") && (setMenu(false), mb.focus()));
+
+  /* Cabecera con borde al hacer scroll */
+  const hdr = d.getElementById("header");
+  const onScroll = () => hdr?.classList.toggle("is-scrolled", scrollY > 8);
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  /* Revelado */
+  const io = "IntersectionObserver" in window && new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
+  }), { rootMargin: "0px 0px -10% 0px" });
+  window.auredReveal = el => io ? io.observe(el) : el.classList.add("is-in");
+  d.querySelectorAll(".reveal").forEach(window.auredReveal);
+
+  /* Utilidades para tarjetas */
+  const esc = s => String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  const eur = n => n == null ? '<span class="placeholder">precio</span>' : new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n);
+
+  window.auredWorkCard = p => `
+    <a class="card card--link work reveal" href="${esc(p.url || "#")}" data-type="${esc(p.tipo)}"${/^https?:/.test(p.url) ? ' target="_blank" rel="noopener"' : ""}>
+      <div class="work__media">${p.imagen ? `<img src="${esc(p.imagen)}" alt="" loading="lazy">` :
+        `<div class="work__ph" aria-hidden="true">${p.dominio ? `<div class="browser__url" style="margin:0 0 .25rem;flex:none">${esc(p.dominio)}</div>` : ""}<div class="mock__bar" style="width:30%"></div><div class="mock__title" style="height:1rem;width:70%"></div><div class="mock__bar" style="width:90%"></div><div class="mock__bar" style="width:60%"></div><div class="mock__bar mock__bar--accent" style="width:5rem;height:1.25rem;margin-top:.25rem"></div></div>`}</div>
+      <div class="work__body">
+        <div class="work__meta"><span>${esc(p.cliente)}</span><span class="mono">${esc(p.anio)}</span></div>
+        <h3 class="h3">${esc(p.titulo)}${/^https?:/.test(p.url) ? ' <span class="sr-only">(abre en otra pestaña)</span>' : ""}</h3>
+        <p>${esc(p.resumen)}</p>
+        <div class="tags">${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}${p.estado ? `<span class="tag tag--accent">${esc(p.estado)}</span>` : ""}${p.ejemplo ? '<span class="tag tag--warning">Ejemplo</span>' : ""}</div>
+      </div>
+    </a>`;
+
+  window.auredTplCard = t => `
+    <article class="card tpl reveal" data-type="${esc(t.categoria)}">
+      <div class="work__media" style="margin:-1.5rem -1.5rem .5rem;border-radius:1rem 1rem 0 0"><div class="work__ph" aria-hidden="true"><div class="mock__bar" style="width:25%"></div><div class="mock__title" style="height:.875rem;width:60%"></div><div class="mock__bar" style="width:85%"></div><div class="mock__cards"><div class="mock__card"></div><div class="mock__card"></div><div class="mock__card"></div></div></div></div>
+      <div class="tags"><span class="tag">${esc(t.categoria)}</span>${t.ejemplo ? '<span class="tag tag--warning">Ejemplo</span>' : ""}</div>
+      <h3 class="h3">${esc(t.nombre)}</h3>
+      <p>${esc(t.resumen)}</p>
+      <ul>${t.incluye.map(i => `<li>${icon("check")}${esc(i)}</li>`).join("")}</ul>
+      <div class="tpl__foot">
+        <div class="tpl__price"><strong>${eur(t.precio)}</strong><span class="muted" style="font-size:.8125rem">+ IVA</span></div>
+        <a class="btn btn--secondary btn--sm" href="encargar.html?plantilla=${encodeURIComponent(t.slug)}">La quiero</a>
+      </div>
+    </article>`;
+
+  /* Filtros genéricos: <div class="filters" data-filter="#lista"> */
+  d.querySelectorAll("[data-filter]").forEach(f => {
+    const list = d.querySelector(f.dataset.filter);
+    f.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      f.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+      list.querySelectorAll("[data-type]").forEach(card => {
+        card.hidden = b.dataset.value !== "todas" && card.dataset.type !== b.dataset.value;
+      });
+    });
+  });
+})();

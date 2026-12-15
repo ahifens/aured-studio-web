@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="es" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encargar una web · Aured Studio</title>
+<meta name="description" content="Cuéntanos tu proyecto y recibe un presupuesto cerrado para tu web, tienda o app a medida.">
+<meta name="theme-color" content="#0A0B10">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Manrope:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-page="encargar">
+<div data-header></div>
+<main id="main">
+  <div class="container">
+    <header class="page-head">
+      <span class="eyebrow">Encargar</span>
+      <h1 class="display" style="font-size:clamp(2.25rem,5vw,3.5rem)">Cuéntanos tu proyecto.</h1>
+      <p class="lead">Tres pasos, unos 2 minutos. Te respondemos con una propuesta clara y un presupuesto cerrado.</p>
+    </header>
+    <div class="layout-aside">
+      <div class="card" style="padding:clamp(1.5rem,4vw,2.5rem)">
+        <div class="progress" aria-hidden="true"><span class="is-on"></span><span></span><span></span></div>
+        <p class="muted mono" style="font-size:.75rem;margin-bottom:.5rem" id="step-label" aria-live="polite">Paso 1 de 3</p>
+        <form class="form" id="order" name="encargo" method="POST" action="gracias.html" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+          <input type="hidden" name="form-name" value="encargo">
+          <p hidden><label>No rellenar: <input name="bot-field"></label></p>
+
+          <fieldset class="fstep is-active" data-step="1">
+            <legend>¿Qué necesitas?</legend>
+            <div class="choice-grid" role="radiogroup" aria-label="Tipo de proyecto">
+              <label class="choice"><input type="radio" name="tipo" value="Web corporativa" required><span>Web corporativa<small>Presentar tu negocio</small></span></label>
+              <label class="choice"><input type="radio" name="tipo" value="Tienda online"><span>Tienda online<small>Vender por internet</small></span></label>
+              <label class="choice"><input type="radio" name="tipo" value="Landing page"><span>Landing page<small>Una página, un objetivo</small></span></label>
+              <label class="choice"><input type="radio" name="tipo" value="Plantilla"><span>Plantilla<small>Instalada y adaptada</small></span></label>
+              <label class="choice"><input type="radio" name="tipo" value="App móvil"><span>App móvil<small>Android / iOS</small></span></label>
+              <label class="choice"><input type="radio" name="tipo" value="Software a medida"><span>Software a medida<small>Procesos internos</small></span></label>
+            </div>
+            <p class="error" data-err="tipo" hidden>Elige una opción para continuar.</p>
+            <div class="field" id="tpl-field" hidden>
+              <label for="plantilla">Plantilla elegida</label>
+              <select class="select" id="plantilla" name="plantilla"><option value="">Aún no lo sé</option></select>
+            </div>
+          </fieldset>
+
+          <fieldset class="fstep" data-step="2">
+            <legend>Detalles del proyecto</legend>
+            <div class="field">
+              <label for="descripcion">Cuéntanos tu idea <span class="req" aria-hidden="true">*</span></label>
+              <textarea class="textarea" id="descripcion" name="descripcion" required aria-describedby="descripcion-hint" placeholder="A qué se dedica tu negocio, qué quieres conseguir con la web y si tienes alguna referencia."></textarea>
+              <span class="hint" id="descripcion-hint">Con 3 o 4 frases es suficiente.</span>
+              <p class="error" data-err="descripcion" hidden>Cuéntanos al menos un poco sobre el proyecto.</p>
+            </div>
+            <fieldset class="field" style="border:0;padding:0;margin:0">
+              <legend style="margin-bottom:.5rem">Funciones que necesitas</legend>
+              <div class="choice-grid">
+                <label class="choice"><input type="checkbox" name="funciones" value="Blog"><span>Blog</span></label>
+                <label class="choice"><input type="checkbox" name="funciones" value="Reservas / citas"><span>Reservas / citas</span></label>
+                <label class="choice"><input type="checkbox" name="funciones" value="Pagos online"><span>Pagos online</span></label>
+                <label class="choice"><input type="checkbox" name="funciones" value="Varios idiomas"><span>Varios idiomas</span></label>
+                <label class="choice"><input type="checkbox" name="funciones" value="Área de clientes"><span>Área de clientes</span></label>
+                <label class="choice"><input type="checkbox" name="funciones" value="Integraciones"><span>Integraciones</span></label>
+              </div>
+            </fieldset>
+            <div class="form__row">
+              <div class="field">
+                <label for="presupuesto">Presupuesto aproximado</label>
+                <select class="select" id="presupuesto" name="presupuesto">
+                  <option value="">Prefiero no decirlo</option>
+                  <option>Menos de 1.000 €</option><option>1.000 € – 3.000 €</option><option>3.000 € – 8.000 €</option><option>Más de 8.000 €</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="plazo">¿Para cuándo?</label>
+                <select class="select" id="plazo" name="plazo">
+                  <option value="">Sin fecha fija</option><option>Lo antes posible</option><option>En 1 – 2 meses</option><option>En 3 meses o más</option>
+                </select>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="fstep" data-step="3">
+            <legend>Tus datos</legend>
+            <div class="form__row">
+              <div class="field">
+                <label for="nombre">Nombre <span class="req" aria-hidden="true">*</span></label>
+                <input class="input" id="nombre" name="nombre" autocomplete="name" required>
+                <p class="error" data-err="nombre" hidden>Escribe tu nombre.</p>
+              </div>
+              <div class="field">
+                <label for="email">Email <span class="req" aria-hidden="true">*</span></label>
+                <input class="input" id="email" name="email" type="email" autocomplete="email" inputmode="email" required>
+                <p class="error" data-err="email" hidden>Revisa el email: parece incompleto.</p>
+              </div>
+            </div>
+            <div class="form__row">
+              <div class="field"><label for="empresa">Empresa o proyecto</label><input class="input" id="empresa" name="empresa" autocomplete="organization"></div>
+              <div class="field"><label for="telefono">Teléfono</label><input class="input" id="telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel"></div>
+            </div>
+            <div class="field">
+              <label class="check"><input type="checkbox" name="privacidad" value="acepto" required><span>He leído y acepto la <a href="legal.html#privacidad" target="_blank">política de privacidad</a>. Usaremos tus datos solo para responder a tu solicitud.</span></label>
+              <p class="error" data-err="privacidad" hidden>Necesitamos tu consentimiento para responderte.</p>
+            </div>
+          </fieldset>
+
+          <div class="form__nav">
+            <button class="btn btn--ghost" type="button" data-prev hidden>Atrás</button>
+            <span></span>
+            <button class="btn btn--primary" type="button" data-next>Continuar</button>
+            <button class="btn btn--primary" type="submit" data-submit hidden>Enviar solicitud</button>
+          </div>
+        </form>
+      </div>
+      <aside class="aside">
+        <div class="card">
+          <h2 class="h3">Qué pasa después</h2>
+          <ul class="checks">
+            <li data-icon="check">Leemos tu caso y te escribimos en 1 o 2 días laborables.</li>
+            <li data-icon="check">Hacemos una llamada corta para resolver dudas.</li>
+            <li data-icon="check">Recibes un presupuesto cerrado por fases.</li>
+          </ul>
+        </div>
+        <p class="muted" style="font-size:.875rem;padding-inline:.25rem">¿Prefieres escribirnos? <a id="mail-link" href="#"></a></p>
+      </aside>
+    </div>
+  </div>
+</main>
+<div data-footer></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+(() => {
+  const f = document.getElementById("order"), steps = [...f.querySelectorAll(".fstep")], bars = document.querySelectorAll(".progress span");
+  const prev = f.querySelector("[data-prev]"), next = f.querySelector("[data-next]"), submit = f.querySelector("[data-submit]");
+  const label = document.getElementById("step-label"), tplField = document.getElementById("tpl-field"), sel = document.getElementById("plantilla");
+  const mail = document.getElementById("mail-link"); mail.href = "mailto:" + AURED.contacto.email; mail.textContent = AURED.contacto.email;
+  AURED.plantillas.forEach(t => sel.add(new Option(t.nombre, t.nombre)));
+  let i = 0;
+  const q = new URLSearchParams(location.search).get("plantilla");
+  if (q) { const t = AURED.plantillas.find(x => x.slug === q); f.querySelector('[value="Plantilla"]').checked = true; tplField.hidden = false; if (t) sel.value = t.nombre; }
+  f.addEventListener("change", e => { if (e.target.name === "tipo") tplField.hidden = e.target.value !== "Plantilla"; });
+
+  const show = n => {
+    i = n; steps.forEach((s, k) => s.classList.toggle("is-active", k === i));
+    bars.forEach((b, k) => b.classList.toggle("is-on", k <= i));
+    prev.hidden = i === 0; next.hidden = i === steps.length - 1; submit.hidden = !next.hidden;
+    label.textContent = `Paso ${i + 1} de ${steps.length}`;
+    steps[i].querySelector("input:not([type=hidden]),textarea,select")?.focus({ preventScroll: true });
+  };
+  const err = (name, bad) => {
+    const e = f.querySelector(`[data-err="${name}"]`); if (e) e.hidden = !bad;
+    f.querySelectorAll(`[name="${name}"]`).forEach(x => bad ? x.setAttribute("aria-invalid", "true") : x.removeAttribute("aria-invalid"));
+    return !bad;
+  };
+  const valid = s => {
+    let ok = true, first;
+    s.querySelectorAll("[required]").forEach(x => {
+      const v = x.type === "radio" ? !!f.querySelector(`[name="${x.name}"]:checked`) : x.type === "checkbox" ? x.checked : x.value.trim() && x.checkValidity();
+      if (!err(x.name, !v)) { ok = false; first ??= x; }
+    });
+    first?.focus(); return ok;
+  };
+  next.addEventListener("click", () => valid(steps[i]) && show(i + 1));
+  prev.addEventListener("click", () => show(i - 1));
+  f.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName !== "TEXTAREA" && !next.hidden) { e.preventDefault(); next.click(); } });
+  f.addEventListener("submit", e => { if (!valid(steps[i])) e.preventDefault(); else submit.disabled = true; });
+})();
+</script>
+</body>
+</html>

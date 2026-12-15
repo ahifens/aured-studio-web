@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plantillas web · Aured Studio</title>
+<meta name="description" content="Plantillas web profesionales, rápidas y accesibles. Compra y publica en días, o pide que la adaptemos a tu marca.">
+<meta name="theme-color" content="#0A0B10">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Manrope:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-page="plantillas">
+<div data-header></div>
+<main id="main">
+  <div class="container">
+    <header class="page-head">
+      <span class="eyebrow">Plantillas</span>
+      <h1 class="display" style="font-size:clamp(2.25rem,5vw,3.5rem)">Plantillas web listas para publicar.</h1>
+      <p class="lead">Diseños probados, rápidos y accesibles. Compra la plantilla, o pídenos que la instalemos y la adaptemos a tu marca.</p>
+    </header>
+    <div class="filters" role="group" aria-label="Filtrar plantillas" data-filter="#tpl-list" style="margin-bottom:2rem">
+      <button type="button" data-value="todas" aria-pressed="true">Todas</button>
+      <button type="button" data-value="corporativa" aria-pressed="false">Corporativas</button>
+      <button type="button" data-value="portfolio" aria-pressed="false">Portfolio</button>
+      <button type="button" data-value="landing" aria-pressed="false">Landing</button>
+      <button type="button" data-value="negocio" aria-pressed="false">Negocio local</button>
+      <button type="button" data-value="tienda" aria-pressed="false">Tienda</button>
+    </div>
+    <div class="grid grid--3" id="tpl-list"></div>
+    <section class="section" style="padding-bottom:0">
+      <div class="grid grid--3">
+        <div class="card reveal"><div class="card__icon" data-icon="zap"></div><h2 class="h3">Rápidas de serie</h2><p>Sin dependencias innecesarias. Pensadas para cargar en menos de 2 segundos.</p></div>
+        <div class="card reveal"><div class="card__icon" data-icon="pen"></div><h2 class="h3">Fáciles de adaptar</h2><p>Colores, tipografías y textos centralizados para cambiarlos en minutos.</p></div>
+        <div class="card reveal"><div class="card__icon" data-icon="layout"></div><h2 class="h3">Instalación opcional</h2><p>Si lo prefieres, la publicamos y la adaptamos a tu marca por un precio cerrado: desde 250 € + IVA.</p></div>
+      </div>
+    </section>
+  </div>
+</main>
+<div data-footer></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>document.getElementById("tpl-list").innerHTML=AURED.plantillas.map(auredTplCard).join("");document.querySelectorAll("#tpl-list .reveal").forEach(auredReveal);</script>
+</body>
+</html>
