@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Manrope:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="assets/css/tokens.css">
 <link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/motion.css">
 </head>
 <body data-page="inicio">
 <div data-header></div>
@@ -227,5 +228,6 @@
   document.getElementById("tpl-featured").innerHTML = A.plantillas.slice(0, 3).map(auredTplCard).join("");
   document.querySelectorAll("#work-list .reveal, #tpl-featured .reveal").forEach(auredReveal);
 </script>
+<script src="assets/js/motion.js"></script>
 </body>
 </html>

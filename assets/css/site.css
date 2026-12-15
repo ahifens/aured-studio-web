@@ -6,6 +6,7 @@ img, svg { display: block; max-width: 100%; }
 h1, h2, h3, h4 { margin: 0; color: var(--color-text-primary); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
 p { margin: 0; }
 a:hover { color: var(--color-accent-hover); }
+[hidden] { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip { position: absolute; left: 1rem; top: -4rem; background: var(--color-accent-default); color: #fff; padding: .5rem 1rem; border-radius: var(--radius-md); z-index: var(--z-tooltip); }
 .skip:focus { top: 1rem; }
