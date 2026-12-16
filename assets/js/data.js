@@ -18,7 +18,7 @@ window.AURED = {
   plantillas: [
     { slug: "nucleo", nombre: "Núcleo", categoria: "corporativa", precio: 59,
       resumen: "Web corporativa de 5 páginas para pymes y autónomos.",
-      incluye: ["5 páginas editables", "Modo claro y oscuro", "Formulario de contacto", "SEO técnico base"], ejemplo: true, venta: false },
+      incluye: ["5 páginas editables", "Modo claro y oscuro", "Formulario de contacto", "SEO técnico base"], ejemplo: true, venta: true /* PRUEBA en la vista previa: volver a false antes de fusionar si no hay nucleo.zip real */ },
     { slug: "vitrina", nombre: "Vitrina", categoria: "portfolio", precio: 59,
       resumen: "Portfolio para creativos, fotógrafos y estudios.",
       incluye: ["Galería filtrable", "Fichas de proyecto", "Página «Sobre mí»", "Carga optimizada de imágenes"], ejemplo: true, venta: false },
