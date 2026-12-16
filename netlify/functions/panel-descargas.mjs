@@ -6,7 +6,7 @@ import { igual, json, listarVentas, cambiarVenta, enviarEnlace, enlaceDe, estado
 const publica = (v, origen) => ({
   id: v.id, plantilla: v.plantilla, nombre: v.nombre, email: v.email, total: v.total,
   creada: v.creada, caduca: v.caduca, usos: v.usos, max: v.max,
-  emails: (v.emails || []).length, enlace: enlaceDe(origen, v.id), ...estadoVenta(v)
+  emails: (v.emails || []).length, emailError: v.emailError || "", enlace: enlaceDe(origen, v.id), ...estadoVenta(v)
 });
 
 export default async (req) => {
@@ -27,8 +27,9 @@ export default async (req) => {
       if (!v) return json({ error: "No existe esa venta" }, 404);
       let email = { enviado: false };
       try { email = await enviarEnlace(v, origen, { reenvio: true }); } catch (e) { email = { enviado: false, motivo: e.message }; }
-      const final = email.enviado ? await cambiarVenta(id, x => ({ ...x, emails: [...(x.emails || []), { fecha: Date.now(), id: email.id }] })) : v;
-      return json({ venta: publica(final, origen), email });
+      if (!email.enviado) await cambiarVenta(id, x => ({ ...x, emailError: email.motivo || "" }));
+      const final = email.enviado ? await cambiarVenta(id, x => ({ ...x, emails: [...(x.emails || []), { fecha: Date.now(), id: email.id }], emailError: "" })) : v;
+      return json({ venta: publica(email.enviado ? final : { ...final, emailError: email.motivo || "" }, origen), email });
     }
     const ventas = await listarVentas();
     return json({ configurado: true, ventas: ventas.slice(0, 200).map(v => publica(v, origen)) });

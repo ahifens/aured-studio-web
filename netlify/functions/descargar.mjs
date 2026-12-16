@@ -27,7 +27,7 @@ export default async (req, context) => {
   try { url = await urlArchivo(venta.archivo, `aured-${venta.plantilla}.zip`); }
   catch (err) {
     console.error("Almacén:", err.message);
-    return aviso("No se pudo preparar la descarga", `Inténtalo de nuevo en unos minutos. Si sigue fallando, ${contacto.toLowerCase()}`, origen, 503);
+    return aviso("No se pudo preparar la descarga", `Inténtalo de nuevo en unos minutos. Si sigue fallando, ${contacto.toLowerCase()}<br><small style="opacity:.6">Detalle: ${esc(err.message)}</small>`, origen, 503);
   }
   let contada = false;
   await cambiarVenta(id, v => {

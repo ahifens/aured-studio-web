@@ -149,18 +149,18 @@ export const estadoVenta = v => ({
 const ALMACENES = {
   async supabase(archivo, nombreDescarga) {
     // Solo la raíz del proyecto (https://xxxx.supabase.co), aunque se pegue con /rest/v1/ al final.
-    const base = env("SUPABASE_URL").trim().replace(/\/+$/, "").replace(/\/(rest|storage)\/v1$/, ""), clave = env("SUPABASE_SERVICE_ROLE_KEY");
+    const base = env("SUPABASE_URL").trim().replace(/\/+$/, "").replace(/\/(rest|storage)\/v1$/, ""), clave = env("SUPABASE_SERVICE_ROLE_KEY").trim();
     const bucket = env("SUPABASE_BUCKET") || "plantillas";
     if (!base || !clave) throw new Error("Supabase no está configurado");
     const ruta = archivo.split("/").map(encodeURIComponent).join("/");
     const r = await fetch(`${base}/storage/v1/object/sign/${encodeURIComponent(bucket)}/${ruta}`, {
       method: "POST",
-      // Claves nuevas de Supabase (sb_secret_…) van solo en «apikey»; la antigua service_role (JWT) también en Authorization.
-      headers: { apikey: clave, ...(clave.startsWith("sb_") ? {} : { authorization: `Bearer ${clave}` }), "content-type": "application/json" },
+      // Storage exige las dos cabeceras; sirve igual la clave nueva (sb_secret_…) que la antigua service_role.
+      headers: { apikey: clave, authorization: `Bearer ${clave}`, "content-type": "application/json" },
       body: JSON.stringify({ expiresIn: 60 })
     });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok || !d.signedURL) throw new Error(d.message || d.error || `Supabase respondió ${r.status}`);
+    if (!r.ok || !d.signedURL) throw new Error(`Supabase ${r.status}: ${d.message || d.error || "sin detalle"}`);
     const url = new URL(`${base}/storage/v1${d.signedURL}`);
     url.searchParams.set("download", nombreDescarga);
     return url.href;
@@ -216,7 +216,7 @@ Aured Studio · ${new URL(origen).host}`;
     body: JSON.stringify({ from: env("RESEND_FROM"), to: [venta.email], subject: asunto, text: texto, html })
   });
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(d.message || `Resend respondió ${r.status}`);
+  if (!r.ok) throw new Error(`Resend ${r.status}: ${d.message || "sin detalle"}`);
   return { enviado: true, id: d.id };
 }
 

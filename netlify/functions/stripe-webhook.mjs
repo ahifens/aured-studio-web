@@ -22,11 +22,12 @@ export default async (req) => {
   if (!venta.emails?.length) {
     try {
       const r = await enviarEnlace(venta, origen);
-      if (r.enviado) await cambiarVenta(venta.id, v => (v.emails?.length ? null : { ...v, emails: [{ fecha: Date.now(), id: r.id }] }));
-      else console.warn("Email de descarga no enviado:", r.motivo);
+      if (r.enviado) await cambiarVenta(venta.id, v => (v.emails?.length ? null : { ...v, emails: [{ fecha: Date.now(), id: r.id }], emailError: "" }));
+      else { console.warn("Email de descarga no enviado:", r.motivo); await cambiarVenta(venta.id, v => ({ ...v, emailError: r.motivo })); }
     } catch (e) {
       // Se responde 500 para que Stripe lo reintente; Resend no duplica el email gracias a la clave de idempotencia.
       console.error("Resend:", e.message);
+      await cambiarVenta(venta.id, v => ({ ...v, emailError: e.message })).catch(() => {});
       return json({ error: "No se pudo enviar el email" }, 500);
     }
   }

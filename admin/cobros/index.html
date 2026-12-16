@@ -193,7 +193,7 @@
         const fecha = fechaES(new Date(v.creada).toISOString().slice(0, 10));
         const estado = v.caducada ? `<span class="estado fin">Caducado</span>` : v.agotada ? `<span class="estado fin">Agotado</span>` : `<span class="estado">Activo</span>`;
         return `<tr>
-          <th scope="row" style="font-weight:500;text-align:left">${esc(v.email || "Sin email")}<span class="sub">${v.emails ? "Email enviado" : "Email no enviado"}</span><span class="sub solo-movil">${esc(fecha)}</span></th>
+          <th scope="row" style="font-weight:500;text-align:left">${esc(v.email || "Sin email")}<span class="sub"${v.emailError ? ` title="${esc(v.emailError)}"` : ""}>${v.emails ? "Email enviado" : `Email no enviado${v.emailError ? `: ${esc(v.emailError)}` : ""}`}</span><span class="sub solo-movil">${esc(fecha)}</span></th>
           <td style="text-align:left">${esc(v.nombre)}<span class="sub">${eur.format(v.total)}</span></td>
           <td class="col-fecha">${esc(fecha)}</td>
           <td>${v.usos} / ${v.max}<span class="sub">${estado}</span></td>
