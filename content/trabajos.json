@@ -49,6 +49,15 @@
             "Webプラットフォーム",
             "マイルストーン決済"
           ]
+        },
+        "ca": {
+          "cliente": "Plataforma per a artistes",
+          "resumen": "Encàrrecs d’art a artistes verificats, amb el pagament retingut fins que s’aprova cada fita i marca d’aigua a cada obra.",
+          "estado": "",
+          "tags": [
+            "Plataforma web",
+            "Pagaments per fites"
+          ]
         }
       },
       "visible": true
@@ -96,6 +105,14 @@
           "estado": "",
           "tags": [
             "ネットショップ"
+          ]
+        },
+        "ca": {
+          "cliente": "Botiga de roba esportiva",
+          "resumen": "Catàleg per categories, targeta Client VIP i comandes coordinades per WhatsApp.",
+          "estado": "",
+          "tags": [
+            "Botiga en línia"
           ]
         }
       },
@@ -149,6 +166,15 @@
             "Webプラットフォーム",
             "コミュニティ"
           ]
+        },
+        "ca": {
+          "cliente": "Comunitat gamer",
+          "resumen": "Comunitat amb comptes, rànquing i tornejos. Cada perfil es vincula amb Discord, Steam, Epic Games, GOG i Twitch.",
+          "estado": "Llançament el 2027",
+          "tags": [
+            "Plataforma web",
+            "Comunitat"
+          ]
         }
       },
       "visible": true
@@ -200,6 +226,15 @@
           "tags": [
             "アプリ",
             "プロダクト"
+          ]
+        },
+        "ca": {
+          "cliente": "Producte propi",
+          "resumen": "App de finances personals i familiars. Disseny, desenvolupament i producte.",
+          "estado": "En desenvolupament",
+          "tags": [
+            "App",
+            "Producte"
           ]
         }
       },

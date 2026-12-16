@@ -124,4 +124,14 @@ collections:
                       - { name: resumen, label: Resumen, widget: text, required: false }
                       - { name: estado, label: Estado, widget: string, required: false }
                       - { name: tags, label: "Etiquetas (mismo orden que en español)", widget: list, required: false }
+                  - name: ca
+                    label: Catalán
+                    widget: object
+                    collapsed: true
+                    required: false
+                    fields:
+                      - { name: cliente, label: "Cliente o tipo de cliente", widget: string, required: false }
+                      - { name: resumen, label: Resumen, widget: text, required: false }
+                      - { name: estado, label: Estado, widget: string, required: false }
+                      - { name: tags, label: "Etiquetas (mismo orden que en español)", widget: list, required: false }
               - { name: visible, label: Visible en la web, widget: boolean, default: true }
