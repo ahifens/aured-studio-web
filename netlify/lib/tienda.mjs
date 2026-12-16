@@ -148,7 +148,8 @@ export const estadoVenta = v => ({
 // basta con una entrada nueva aquí y poner ALMACEN=<nombre> en Netlify.
 const ALMACENES = {
   async supabase(archivo, nombreDescarga) {
-    const base = env("SUPABASE_URL").replace(/\/+$/, ""), clave = env("SUPABASE_SERVICE_ROLE_KEY");
+    // Solo la raíz del proyecto (https://xxxx.supabase.co), aunque se pegue con /rest/v1/ al final.
+    const base = env("SUPABASE_URL").trim().replace(/\/+$/, "").replace(/\/(rest|storage)\/v1$/, ""), clave = env("SUPABASE_SERVICE_ROLE_KEY");
     const bucket = env("SUPABASE_BUCKET") || "plantillas";
     if (!base || !clave) throw new Error("Supabase no está configurado");
     const ruta = archivo.split("/").map(encodeURIComponent).join("/");
