@@ -101,7 +101,7 @@
   const eur = n => n == null ? '<span class="placeholder">precio</span>' : new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n);
 
   window.auredWorkCard = p => `
-    <a class="card card--link work reveal" href="${esc(p.url || "#")}" data-type="${esc(p.tipo)}"${/^https?:/.test(p.url) ? ' target="_blank" rel="noopener"' : ""}>
+    <${p.url ? "a" : "article"} class="card ${p.url ? "card--link " : ""}work reveal"${p.url ? ` href="${esc(p.url)}"` : ""} data-type="${esc(p.tipo)}"${/^https?:/.test(p.url) ? ' target="_blank" rel="noopener"' : ""}>
       <div class="work__media">${p.imagen ? `<img src="${esc(p.imagen)}" alt="" loading="lazy">` :
         `<div class="work__ph" aria-hidden="true">${p.dominio ? `<div class="browser__url" style="margin:0 0 .25rem;flex:none">${esc(p.dominio)}</div>` : ""}<div class="mock__bar" style="width:30%"></div><div class="mock__title" style="height:1rem;width:70%"></div><div class="mock__bar" style="width:90%"></div><div class="mock__bar" style="width:60%"></div><div class="mock__bar mock__bar--accent" style="width:5rem;height:1.25rem;margin-top:.25rem"></div></div>`}</div>
       <div class="work__body">
@@ -110,7 +110,7 @@
         <p>${esc(p.resumen)}</p>
         <div class="tags">${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}${p.estado ? `<span class="tag tag--accent">${esc(p.estado)}</span>` : ""}${p.ejemplo ? '<span class="tag tag--warning">Ejemplo</span>' : ""}</div>
       </div>
-    </a>`;
+    </${p.url ? "a" : "article"}>`;
 
   window.auredTplCard = t => `
     <article class="card tpl reveal" data-type="${esc(t.categoria)}">
