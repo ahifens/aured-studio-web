@@ -4,7 +4,7 @@
 
 window.AURED = {
   contacto: {
-    email: "hola@aured.studio", // provisional: se configurará con Resend (como KomaDeck)
+    email: "hola@auredstudio.es", // dominio real (correo en IONOS); los emails de descarga salen por Resend
     ciudad: "España"
   },
 
