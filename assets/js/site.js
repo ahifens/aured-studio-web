@@ -64,7 +64,7 @@
         <div><h4>Contratar</h4><ul><li><a href="encargar.html">Web a medida</a></li><li><a href="plantillas.html">Plantillas</a></li><li><a href="mailto:${c.email}">${c.email}</a></li></ul></div>
         <div><h4>Legal</h4><ul><li><a href="legal.html#aviso">Aviso legal</a></li><li><a href="legal.html#privacidad">Privacidad</a></li><li><a href="legal.html#cookies">Cookies</a></li></ul></div>
       </div>
-      <div class="footer__bottom"><span>© ${new Date().getFullYear()} Aured Studio</span><span class="mono">Hecho a mano en ${c.ciudad}</span></div>
+      <div class="footer__bottom"><span class="footer__copy">© ${new Date().getFullYear()} Aured Studio<a class="footer__panel" href="/admin/" rel="nofollow" aria-label="Panel de gestión" title="Panel de gestión">${logo}</a></span><span class="mono">Hecho a mano en ${c.ciudad}</span></div>
     </div>
   </footer>`;
 
