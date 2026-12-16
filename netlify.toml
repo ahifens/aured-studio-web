@@ -1,6 +1,13 @@
 [build]
   publish = "."
 
+# Documentación interna: no se sirve en la web.
+[[redirects]]
+  from = "/docs/*"
+  to = "/index.html"
+  status = 404
+  force = true
+
 [[headers]]
   for = "/*"
   [headers.values]
@@ -15,9 +22,3 @@
   [headers.values]
     Cache-Control = "public, max-age=86400"
 
-# Documentación interna: no se sirve en la web.
-[[redirects]]
-  from = "/docs/*"
-  to = "/index.html"
-  status = 404
-  force = true
