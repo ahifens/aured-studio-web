@@ -1,11 +1,3 @@
 {
-  "cobros": [
-    {
-      "web": "RupéStore",
-      "cliente": "Jessica",
-      "total": 150,
-      "fecha": "2026-12-16",
-      "nota": "No es real"
-    }
-  ]
+  "cobros": []
 }
