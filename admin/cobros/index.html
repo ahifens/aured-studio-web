@@ -11,11 +11,8 @@
     @media (prefers-color-scheme:dark){:root{--accent:#4064ff;--ink:#f6f7f9;--bg:#0b0d12;--card:#141821;--line:#262c38;--muted:#9aa1b0;--err:#f87171;--aviso:#2a2410;--aviso-ink:#f2d27a}}
     *{box-sizing:border-box}
     body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-    header{display:flex;align-items:center;gap:1rem;padding:1rem 1.5rem;border-bottom:1px solid var(--line);background:var(--card)}
-    header img{width:28px;height:28px}
-    header h1{font-size:1.125rem;margin:0;flex:1}
     a{color:var(--accent)}
-    main{max-width:60rem;margin:0 auto;padding:2rem 1.5rem 4rem;display:grid;gap:1.25rem}
+    main{max-width:60rem;margin:0 auto;padding:1.25rem 1rem 3rem;display:grid;gap:1.25rem}
     .barra{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;justify-content:space-between}
     .barra p{margin:0;color:var(--muted);font-size:.9375rem}
     .periodo{display:inline-flex;border:1px solid var(--line);border-radius:.5rem;overflow:hidden;background:var(--card)}
@@ -40,11 +37,6 @@
   </style>
 </head>
 <body>
-  <header>
-    <img src="/assets/img/logo-symbol.svg" alt="">
-    <h1>Cobros</h1>
-    <a href="/admin/">Volver al panel</a>
-  </header>
 
   <main>
     <div class="barra">
@@ -73,10 +65,13 @@
   <script src="/assets/js/data.js"></script>
   <script>
   (() => {
-    // Sesión del panel (la guarda /api/panel-acceso al entrar). Sin sesión, a la pantalla de acceso.
+    // Esta página solo se ve dentro del panel (Sveltia la muestra en «Cobros»). Abierta suelta, va al panel,
+    // que a su vez pide usuario y contraseña si no hay sesión.
+    if (window.top === window) { location.replace("/admin/#/pages/cobros"); return; }
+    // Sesión del panel (la guarda /api/panel-acceso al entrar).
     let sesion = null;
     try { sesion = JSON.parse(localStorage.getItem("sveltia-cms.user") || "null"); } catch (e) {}
-    if (!sesion || !sesion.token) { location.replace("/api/panel-acceso"); return; }
+    if (!sesion || !sesion.token) { window.top.location.replace("/api/panel-acceso"); return; }
 
     const eur = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
     const pct = iva => `${Math.round(iva * 100)} %`;
@@ -128,7 +123,7 @@
       } catch (e) {
         d = { error: "No se pudo conectar. Revisa tu conexión y recarga." };
       }
-      if (r && r.status === 401) { localStorage.removeItem("sveltia-cms.user"); location.replace("/api/panel-acceso"); return; }
+      if (r && r.status === 401) { localStorage.removeItem("sveltia-cms.user"); window.top.location.replace("/api/panel-acceso"); return; }
       if (d.error) {
         aviso(`<p class="err">${esc(d.error)}</p>`);
         $("resumen").textContent = "";
