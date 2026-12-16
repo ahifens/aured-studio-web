@@ -8,7 +8,7 @@ backend:
   # Acceso con usuario y contraseña: /api/panel-acceso (netlify/functions/panel-acceso.mjs)
   commit_messages:
     create: "Panel: crear {{collection}} «{{slug}}»"
-    update: "Panel: actualizar trabajos"
+    update: "Panel: actualizar {{collection}}"
     delete: "Panel: borrar {{collection}} «{{slug}}»"
     uploadMedia: "Panel: subir imagen {{path}}"
     deleteMedia: "Panel: borrar imagen {{path}}"
@@ -135,3 +135,26 @@ collections:
                       - { name: estado, label: Estado, widget: string, required: false }
                       - { name: tags, label: "Etiquetas (mismo orden que en español)", widget: list, required: false }
               - { name: visible, label: Visible en la web, widget: boolean, default: true }
+
+  - name: cobros
+    label: Cobros a medida
+    files:
+      - name: personalizados
+        label: Cobros de webs a medida
+        file: datos/cobros-personalizados.json
+        format: json
+        description: "Apunta aquí los cobros de webs a medida que no pasan por Stripe (transferencia, Bizum, efectivo…). Salen en Cobros › Webs a medida. Este archivo no se publica en la web."
+        fields:
+          - name: cobros
+            label: Cobros
+            label_singular: cobro
+            widget: list
+            required: false
+            add_to_top: true
+            summary: "{{fields.fecha}} · {{fields.web}} · {{fields.cliente}} · {{fields.total}} €"
+            fields:
+              - { name: web, label: Nombre de la web, widget: string }
+              - { name: cliente, label: Cliente, widget: string }
+              - { name: total, label: "Total cobrado (€, con IVA)", widget: number, value_type: float, min: 0, step: 0.01 }
+              - { name: fecha, label: Fecha del cobro, widget: datetime, time_format: false, format: "YYYY-MM-DD", date_format: "DD/MM/YYYY" }
+              - { name: nota, label: Nota, widget: string, required: false, hint: "Opcional. Ej.: 50 % inicial, pago final, transferencia" }

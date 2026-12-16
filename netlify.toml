@@ -16,3 +16,11 @@
   for = "/assets/img/*"
   [headers.values]
     Cache-Control = "public, max-age=86400"
+
+# Datos privados del panel (cobros a medida): no se sirven nunca en la web pública.
+# El panel los lee y guarda directamente en GitHub con la sesión iniciada.
+[[redirects]]
+  from = "/datos/*"
+  to = "/"
+  status = 404
+  force = true
