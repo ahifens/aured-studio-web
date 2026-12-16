@@ -240,6 +240,7 @@
 <div data-footer></div>
 <script src="assets/js/data.js"></script>
 <script src="assets/js/site.js"></script>
+<script src="assets/js/i18n.js"></script>
 <script>
   const A = window.AURED;
   const shelf = document.getElementById("tpl-featured");
@@ -255,6 +256,13 @@
     .then(r => r.ok ? r.json() : Promise.reject(r.status))
     .then(({ proyectos = [] }) => {
       const vis = proyectos.filter(p => p.visible !== false && p.titulo);
+      // Traducciones de cada trabajo (panel → «Traducciones»)
+      const I = window.auredI18n;
+      if (I) vis.forEach(p => {
+        const tx = p.traducciones || {}, by = f => Object.fromEntries(Object.entries(tx).map(([l, v]) => [l, v?.[f]]));
+        ["cliente", "resumen", "estado"].forEach(f => I.add(p[f], by(f)));
+        (p.tags || []).forEach((t, i) => I.add(t, Object.fromEntries(Object.entries(tx).map(([l, v]) => [l, v?.tags?.[i]]))));
+      });
       list.innerHTML = vis.map(auredWorkCard).join("");
       list.querySelectorAll(".reveal").forEach(auredReveal);
       document.getElementById("work-count").textContent = `${String(vis.length).padStart(2, "0")} proyectos`;
