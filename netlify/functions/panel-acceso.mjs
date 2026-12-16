@@ -17,7 +17,7 @@ const pagina = (cuerpo, script = "") => new Response(`<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Acceso · Aured Studio</title>
 <style>
-  :root{color-scheme:light dark;--ink:#0a0b10;--bg:#f6f7f9;--card:#fff;--line:#e3e6ec;--accent:#2a4bf2;--muted:#5b6170;--err:#c2283a}
+  :root{color-scheme:light dark;--ink:#0a0b10;--bg:#f6f7f9;--card:#fff;--line:#e3e6ec;--accent:#2a4bf2;--muted:#5b6170;--err:#b91c1c;--danger:#dc2626}
   @media (prefers-color-scheme:dark){:root{--accent:#4064ff;--ink:#f6f7f9;--bg:#0b0d12;--card:#141821;--line:#262c38;--muted:#9aa1b0}}
   *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:1.5rem}
   form,.msg{width:100%;max-width:22rem;background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:2rem;display:grid;gap:1rem}
@@ -33,12 +33,10 @@ const pagina = (cuerpo, script = "") => new Response(`<!doctype html>
   .ver:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
   .ver:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
   .ver svg{width:1.375rem;height:1.375rem;overflow:visible}
-  /* Icono propio: las teselas de la marca. Oculta = la tesela azul tapa los puntos; visible = se retira a la esquina */
-  .ver .velo{fill:var(--accent);transform-box:view-box;transform-origin:21px 21px;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-  .ver .pt{fill:currentColor;transition:opacity .2s .1s}
-  .ver[aria-pressed="false"] .pt{opacity:0}
-  .ver[aria-pressed="true"] .velo{transform:scale(.36)}
-  @media (prefers-reduced-motion:reduce){.ver .velo,.ver .pt{transition:none}}
+  /* Icono: el logo de Aured. Contraseña oculta = tesela azul; visible = la tesela se vuelve roja */
+  .ver .tesela{fill:var(--accent);transition:fill .3s ease}
+  .ver[aria-pressed="true"] .tesela{fill:var(--danger)}
+  @media (prefers-reduced-motion:reduce){.ver .tesela{transition:none}}
 </style></head><body>${cuerpo}${script}</body></html>`,
   { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY", "referrer-policy": "no-referrer" } });
 
@@ -51,9 +49,9 @@ const formulario = (error = "", usuario = "") => pagina(`
   <label>Contraseña<span class="clave"><input id="clave" name="clave" type="password" autocomplete="current-password" required>
     <button class="ver" type="button" aria-controls="clave" aria-pressed="false" aria-label="Mostrar contraseña" title="Mostrar contraseña">
       <svg viewBox="0 0 24 24" aria-hidden="true">
-        <rect x="2" y="2" width="15" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="1.75"/>
-        <circle class="pt" cx="6.25" cy="9.5" r="1.25"/><circle class="pt" cx="9.5" cy="9.5" r="1.25"/><circle class="pt" cx="12.75" cy="9.5" r="1.25"/>
-        <rect class="velo" x="7" y="7" width="14" height="14" rx="4"/>
+        <rect x="1.5" y="1.5" width="13.5" height="13.5" rx="4" fill="currentColor"/>
+        <rect class="tesela" x="9" y="9" width="13.5" height="13.5" rx="4"/>
+        <rect x="9" y="9" width="6" height="6" rx="1.5" fill="var(--card)"/>
       </svg>
     </button></span></label>
   <button type="submit">Entrar</button>
@@ -64,7 +62,7 @@ const formulario = (error = "", usuario = "") => pagina(`
     const ver = i.type === "password";
     i.type = ver ? "text" : "password";
     b.setAttribute("aria-pressed", ver);
-    b.title = b.ariaLabel = ver ? "Ocultar contraseña" : "Mostrar contraseña";
+    b.title = ver ? "Ocultar contraseña" : "Mostrar contraseña";
     b.setAttribute("aria-label", b.title);
     i.focus({ preventScroll: true });
   });
