@@ -1,0 +1,79 @@
+# Panel de gestión de Aured Studio: https://auredstudio.es/admin/
+# Cada vez que pulsas «Guardar», se hace un commit en GitHub (main) y Netlify publica la web en 1-2 minutos.
+
+backend:
+  name: github
+  repo: ahifens/aured-studio-web
+  branch: main
+  commit_messages:
+    create: "Panel: crear {{collection}} «{{slug}}»"
+    update: "Panel: actualizar trabajos"
+    delete: "Panel: borrar {{collection}} «{{slug}}»"
+    uploadMedia: "Panel: subir imagen {{path}}"
+    deleteMedia: "Panel: borrar imagen {{path}}"
+
+site_url: https://auredstudio.es
+display_url: https://auredstudio.es
+logo_url: /assets/img/logo-symbol.svg
+
+media_folder: assets/img
+public_folder: /assets/img
+
+# Las capturas se convierten a WebP y se reducen a 1600 px de ancho al subirlas.
+media_libraries:
+  default:
+    config:
+      transformations:
+        raster_image:
+          format: webp
+          quality: 82
+          width: 1600
+
+collections:
+  - name: portfolio
+    label: Portfolio
+    files:
+      - name: trabajos
+        label: Trabajos publicados
+        file: content/trabajos.json
+        format: json
+        description: "Los trabajos aparecen en la portada en este mismo orden (arrastra para reordenar). Desmarca «Visible» para ocultar uno sin borrarlo."
+        fields:
+          - name: proyectos
+            label: Trabajos
+            label_singular: trabajo
+            widget: list
+            summary: "{{fields.titulo}} · {{fields.cliente}}"
+            add_to_top: true
+            fields:
+              - { name: titulo, label: Nombre del proyecto, widget: string }
+              - { name: cliente, label: "Cliente o tipo de cliente", widget: string, hint: "Ej.: Tienda de ropa deportiva" }
+              - name: tipo
+                label: Categoría (filtro de la portada)
+                widget: select
+                default: plataforma
+                options:
+                  - { label: Plataforma, value: plataforma }
+                  - { label: Tienda online, value: tienda }
+                  - { label: App, value: app }
+                  - { label: Web corporativa, value: corporativa }
+                  - { label: Landing, value: landing }
+                  - { label: Portfolio, value: portfolio }
+                  - { label: Otro, value: otro }
+              - { name: resumen, label: Resumen, widget: text, hint: "1 o 2 frases. Qué hace y qué tiene de especial." }
+              - { name: tags, label: Etiquetas, widget: list, required: false, hint: "Ej.: Plataforma web, Pagos por hitos" }
+              - { name: anio, label: Año, widget: string, default: "2026", pattern: ['^\d{4}$', "Escribe un año de 4 cifras"] }
+              - name: imagen
+                label: Captura (16:10)
+                widget: image
+                required: false
+                hint: "Captura horizontal 16:10, ideal 1600×1000. Se convierte a WebP sola."
+              - name: url
+                label: Enlace a la web
+                widget: string
+                required: false
+                hint: "Déjalo vacío si aún no está publicada."
+                pattern: ['^(https?://\S+|#\S+)?$', "Empieza por https://"]
+              - { name: dominio, label: "Dominio que se muestra (sin https)", widget: string, required: false, hint: "Ej.: komadeck.art" }
+              - { name: estado, label: Estado, widget: string, required: false, hint: "Opcional. Ej.: En desarrollo, Lanzamiento en 2027" }
+              - { name: visible, label: Visible en la web, widget: boolean, default: true }

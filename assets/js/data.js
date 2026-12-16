@@ -8,21 +8,7 @@ window.AURED = {
     ciudad: "España"
   },
 
-  // Portfolio — webs creadas por Aured
-  proyectos: [
-    { slug: "komadeck", titulo: "KomaDeck", cliente: "Plataforma para artistas", tipo: "plataforma",
-      resumen: "Comisiones de arte a artistas verificados, con pago retenido hasta aprobar cada hito y marca de agua en cada obra.",
-      tags: ["Plataforma web", "Pagos por hitos"], anio: "2026", url: "https://www.komadeck.art", dominio: "komadeck.art", imagen: "assets/img/komadeck.webp" },
-    { slug: "rupestore", titulo: "RuPÉ Store", cliente: "Tienda de ropa deportiva", tipo: "tienda",
-      resumen: "Catálogo por categorías, tarjeta Cliente VIP y pedidos coordinados por WhatsApp.",
-      tags: ["Tienda online"], anio: "2026", url: "https://rupestore-1.onrender.com/", dominio: "rupestore-1.onrender.com", imagen: "assets/img/rupestore.webp" },
-    { slug: "crn", titulo: "CRN", cliente: "Comunidad gamer", tipo: "plataforma",
-      resumen: "Comunidad con cuentas, ranking y torneos. Cada perfil se vincula con Discord, Steam, Epic Games, GOG y Twitch.",
-      tags: ["Plataforma web", "Comunidad"], anio: "2026", estado: "Lanzamiento en 2027", imagen: "assets/img/crn.webp" },
-    { slug: "finapocket", titulo: "FinaPocket", cliente: "Producto propio", tipo: "app",
-      resumen: "App de finanzas personales y familiares. Diseño, desarrollo y producto.",
-      tags: ["App", "Producto"], anio: "2026", estado: "En desarrollo", url: "#finapocket" }
-  ],
+  // Portfolio: ya no vive aquí. Se edita desde /admin/ y se guarda en content/trabajos.json
 
   // Plantillas genéricas a la venta. Precios en euros SIN IVA (pendiente de confirmar IVA con el asesor).
   // Fuente: Tabla de precios Aured Studio (2026-12-15), basada en ThemeForest, Webflow, Framer y tarifas freelance en España.
