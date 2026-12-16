@@ -17,6 +17,14 @@
   [headers.values]
     Cache-Control = "public, max-age=86400"
 
+# Página de descarga de plantillas: personal, no se indexa ni se guarda en caché.
+[[headers]]
+  for = "/descarga.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Referrer-Policy = "no-referrer"
+    Cache-Control = "no-store"
+
 # Datos privados del panel (cobros a medida): no se sirven nunca en la web pública.
 # El panel los lee y guarda directamente en GitHub con la sesión iniciada.
 [[redirects]]

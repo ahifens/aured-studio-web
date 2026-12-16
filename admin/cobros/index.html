@@ -45,6 +45,10 @@
     .cabecera h2{font-size:1rem;margin:0}
     .boton{font:inherit;font-size:.875rem;font-weight:600;padding:.45rem .9rem;border-radius:.5rem;background:var(--accent);color:#fff;text-decoration:none;border:0;cursor:pointer}
     @media (max-width:640px){.col-fecha{display:none}th,td{padding:.7rem .6rem;font-size:.9375rem}caption,.cabecera{padding-left:.75rem;padding-right:.75rem}thead th{font-size:.6875rem;letter-spacing:.03em}}
+    .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .estado{display:inline-block;font-size:.75rem;font-weight:600;padding:.1rem .5rem;border-radius:1rem;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+    .estado.fin{background:color-mix(in srgb,var(--muted) 15%,transparent);color:var(--muted)}
+    .acciones{display:flex;gap:.75rem;justify-content:flex-end}
     .enlace{font:inherit;background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer}
   </style>
 </head>
@@ -76,6 +80,16 @@
           <tfoot id="pie" hidden></tfoot>
         </table>
       </div>
+      <div class="tarjeta" id="ventas-tarjeta" hidden>
+        <div class="cabecera"><h2>Ventas y descargas</h2></div>
+        <table>
+          <thead>
+            <tr><th scope="col">Cliente</th><th scope="col" style="text-align:left">Plantilla</th><th scope="col" class="col-fecha">Fecha</th><th scope="col">Descargas</th><th scope="col"><span class="sr">Acciones</span></th></tr>
+          </thead>
+          <tbody id="filas-ventas"></tbody>
+        </table>
+      </div>
+      <p id="ventas-nota" style="margin:0;color:var(--muted);font-size:.875rem" hidden>Cada compra recibe un enlace personal que vale 48 horas y 3 descargas. «Renovar» le da otro plazo con las descargas a cero y le reenvía el email.</p>
     </section>
 
     <section id="ap-medida" role="tabpanel" aria-labelledby="tab-medida" style="display:grid;gap:.75rem" hidden>
@@ -166,6 +180,41 @@
       pintar([fila("nucleo", 4, 59), fila("escaparate", 2, 99), fila("lanza", 3, 35)], iva, { ejemplo: true });
     }
 
+    // ---- Ventas de plantillas (enlaces de descarga) ----
+    let ventas = [];
+    function pintarVentas(periodo) {
+      const lista = ventas.filter(v => enPeriodo(new Date(v.creada).toISOString().slice(0, 10), periodo));
+      $("ventas-tarjeta").hidden = $("ventas-nota").hidden = !ventas.length;
+      if (!lista.length) {
+        $("filas-ventas").innerHTML = `<tr><td colspan="5" class="vacio">No hay ventas en este periodo.</td></tr>`;
+        return;
+      }
+      $("filas-ventas").innerHTML = lista.map(v => {
+        const fecha = fechaES(new Date(v.creada).toISOString().slice(0, 10));
+        const estado = v.caducada ? `<span class="estado fin">Caducado</span>` : v.agotada ? `<span class="estado fin">Agotado</span>` : `<span class="estado">Activo</span>`;
+        return `<tr>
+          <th scope="row" style="font-weight:500;text-align:left">${esc(v.email || "Sin email")}<span class="sub"${v.emailError ? ` title="${esc(v.emailError)}"` : ""}>${v.emails ? "Email enviado" : `Email no enviado${v.emailError ? `: ${esc(v.emailError)}` : ""}`}</span><span class="sub solo-movil">${esc(fecha)}</span></th>
+          <td style="text-align:left">${esc(v.nombre)}<span class="sub">${eur.format(v.total)}</span></td>
+          <td class="col-fecha">${esc(fecha)}</td>
+          <td>${v.usos} / ${v.max}<span class="sub">${estado}</span></td>
+          <td><span class="acciones"><button type="button" class="enlace" data-copiar="${esc(v.enlace)}">Copiar enlace</button><button type="button" class="enlace" data-renovar="${esc(v.id)}">Renovar</button></span></td>
+        </tr>`;
+      }).join("");
+    }
+    $("filas-ventas").addEventListener("click", async e => {
+      const c = e.target.closest("[data-copiar]"), r = e.target.closest("[data-renovar]");
+      if (c) { try { await navigator.clipboard.writeText(c.dataset.copiar); c.textContent = "Copiado"; } catch (x) { prompt("Enlace de descarga:", c.dataset.copiar); } return; }
+      if (!r) return;
+      r.disabled = true; r.textContent = "Renovando…";
+      const res = await fetch("/api/panel-descargas", { method: "POST", headers: { authorization: `Bearer ${sesion.token}`, "content-type": "application/json" }, body: JSON.stringify({ id: r.dataset.renovar, accion: "renovar" }) })
+        .then(x => x.json()).catch(() => ({ error: "No se pudo conectar." }));
+      if (res.error) { r.textContent = "Error"; r.title = res.error; r.disabled = false; return; }
+      ventas = ventas.map(v => v.id === res.venta.id ? res.venta : v);
+      pintarVentas(periodoActual);
+      const fila = $("filas-ventas").querySelector(`[data-renovar="${CSS.escape(res.venta.id)}"]`);
+      if (fila) fila.textContent = res.email.enviado ? "Renovado y reenviado" : "Renovado (email no enviado)";
+    });
+
     // ---- Webs a medida ----
     function pintarMedida(lista) {
       if (!lista.length) {
@@ -201,16 +250,21 @@
       return periodo === "mes" ? fecha.slice(0, 7) === hoy.slice(0, 7) : fecha.slice(0, 4) === hoy.slice(0, 4);
     }
 
+    let periodoActual = "todo";
     async function cargar(periodo) {
+      periodoActual = periodo;
       document.querySelectorAll("[data-periodo]").forEach(b => b.setAttribute("aria-pressed", b.dataset.periodo === periodo));
       $("resumen").textContent = "Cargando cobros…";
 
-      const [stripe, manual] = await Promise.all([
+      const [stripe, manual, desc] = await Promise.all([
         fetch(`/api/panel-cobros?periodo=${encodeURIComponent(periodo)}`, { headers: { authorization: `Bearer ${sesion.token}` } })
           .then(async r => ({ status: r.status, ...(await r.json()) }))
           .catch(() => ({ error: "No se pudo conectar. Revisa tu conexión y recarga." })),
-        apuntados().then(l => ({ lista: l })).catch(e => ({ error: e.message }))
+        apuntados().then(l => ({ lista: l })).catch(e => ({ error: e.message })),
+        fetch("/api/panel-descargas", { headers: { authorization: `Bearer ${sesion.token}` } }).then(r => r.json()).catch(() => ({}))
       ]);
+      ventas = desc.ventas || [];
+      pintarVentas(periodo);
       if (stripe.status === 401) { localStorage.removeItem("sveltia-cms.user"); window.top.location.replace("/api/panel-acceso"); return; }
 
       // Plantillas

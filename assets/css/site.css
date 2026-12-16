@@ -379,3 +379,26 @@ a:hover { color: var(--color-accent-hover); }
 .reveal { opacity: 0; transform: translateY(14px); transition: opacity var(--motion-slower) var(--ease-enter), transform 700ms var(--ease-emphasized); }
 .reveal.is-in { opacity: 1; transform: none; }
 .no-js .reveal { opacity: 1; transform: none; }
+
+/* ---------- Compra de plantillas ---------- */
+.buy { width: min(32rem, calc(100% - 2rem)); padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-lg, 1rem); background: var(--paper); color: var(--color-text-primary); }
+.buy::backdrop { background: color-mix(in srgb, #0A0B10 55%, transparent); backdrop-filter: blur(2px); }
+.buy form { display: grid; gap: var(--space-4, 1rem); padding: var(--space-6, 1.5rem); }
+.buy h2 { margin: 0; }
+.buy__name { margin: 0; color: var(--color-text-secondary); }
+.buy__price { margin: 0; display: flex; align-items: baseline; gap: .5rem; }
+.buy__price strong { font: 700 2rem/1 var(--font-display); letter-spacing: -0.04em; }
+.buy__price span { font: 500 .75rem/1 var(--font-mono); color: var(--color-text-tertiary); }
+.buy__ok { display: flex; gap: .625rem; align-items: flex-start; font-size: .875rem; color: var(--color-text-secondary); padding: var(--space-3, .75rem); border: 1px dashed var(--line-strong); border-radius: .75rem; }
+.buy__ok input { margin-top: .2rem; width: 1.125rem; height: 1.125rem; flex: none; accent-color: var(--color-accent-default); }
+.buy__ok a { color: var(--color-accent-text); }
+.buy__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-3, .75rem); }
+.notice { margin: var(--space-6, 1.5rem) 0 0; padding: .875rem 1.125rem; border: 1px solid var(--line-strong); border-radius: .75rem; font-size: .9375rem; }
+
+/* Página de descarga */
+.dl { min-height: 60vh; display: grid; place-items: center; padding-block: 5rem; }
+.dl__box { width: min(34rem, 100%); display: grid; gap: var(--space-5, 1.25rem); justify-items: start; }
+.dl__box h1 { margin: 0; }
+.dl__box p { margin: 0; }
+.dl__meta { margin: 0; padding: 0; list-style: none; display: grid; gap: .5rem; width: 100%; border-top: 1px dashed var(--line-strong); padding-top: var(--space-4, 1rem); font-size: .9375rem; color: var(--color-text-secondary); }
+.dl__meta strong { color: var(--color-text-primary); }

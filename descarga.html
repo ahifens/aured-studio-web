@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tu descarga · Aured Studio</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0A0B10">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Manrope:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/motion.css">
+</head>
+<body data-page="descarga">
+<div data-header></div>
+<main id="main">
+  <div class="container dl">
+    <div class="dl__box" aria-live="polite">
+      <div class="card__icon" data-icon="check" style="width:3.5rem;height:3.5rem;background:var(--color-accent-default);color:#fff"></div>
+      <h1 class="h2" id="dl-title">Preparando tu descarga…</h1>
+      <p class="lead" id="dl-text">Un momento, estamos comprobando el pago.</p>
+      <a class="btn btn--accent btn--lg" id="dl-btn" hidden>Descargar</a>
+      <ul class="dl__meta" id="dl-meta" hidden>
+        <li>Válido hasta: <strong id="dl-caduca"></strong></li>
+        <li>Descargas que quedan: <strong id="dl-quedan"></strong></li>
+        <li id="dl-email-li">Te hemos enviado el mismo enlace a <strong id="dl-email"></strong>.</li>
+      </ul>
+      <p id="dl-help" style="font-size:.9375rem;color:var(--color-text-tertiary)">¿Algún problema? Escríbenos a <a id="dl-mail"></a> y lo solucionamos.</p>
+    </div>
+  </div>
+</main>
+<div data-footer></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
+  const t = s => (window.auredI18n ? auredI18n.t(s) : s);
+  const mail = $("dl-mail"); mail.href = "mailto:" + AURED.contacto.email; mail.textContent = AURED.contacto.email;
+  const fallo = (titulo, texto) => { $("dl-title").textContent = t(titulo); $("dl-text").textContent = t(texto); document.querySelector(".card__icon").hidden = true; };
+  const param = q.get("sesion") ? "sesion=" + encodeURIComponent(q.get("sesion")) : q.get("compra") ? "compra=" + encodeURIComponent(q.get("compra")) : "";
+  if (!param) return fallo("Falta el enlace de tu compra.", "Abre el enlace del email que te enviamos al comprar.");
+  let intentos = 0;
+  const cargar = () => fetch("/api/descarga?" + param, { cache: "no-store" }).then(r => r.json()).then(d => {
+    if (d.error) return fallo("No encontramos esta compra.", d.error);
+    if (d.pendiente) {
+      $("dl-title").textContent = t("Tu pago se está confirmando.");
+      $("dl-text").textContent = t("Algunos métodos de pago tardan un poco. En cuanto se confirme, te llegará el enlace por email.");
+      if (++intentos < 20) setTimeout(cargar, 5000);
+      return;
+    }
+    const lang = (window.auredI18n && auredI18n.lang) || "es";
+    $("dl-title").textContent = t("¡Gracias por tu compra!");
+    $("dl-caduca").textContent = new Date(d.caduca).toLocaleString(lang === "es" ? "es-ES" : lang, { dateStyle: "long", timeStyle: "short" });
+    $("dl-quedan").textContent = `${d.quedan} / ${d.max}`;
+    $("dl-email").textContent = d.email; $("dl-email-li").hidden = !d.email;
+    $("dl-meta").hidden = false;
+    if (d.caducada || d.agotada) {
+      $("dl-text").textContent = t(d.caducada ? "Este enlace ha caducado." : "Ya has usado todas las descargas de este enlace.") + " " + t("Escríbenos y te lo renovamos.");
+      return;
+    }
+    $("dl-text").textContent = `${t("Tu plantilla está lista:")} ${d.plantilla}.`;
+    const b = $("dl-btn"); b.href = d.enlace; b.textContent = `${t("Descargar")} ${d.plantilla} (.zip)`; b.hidden = false;
+    b.addEventListener("click", () => setTimeout(() => { intentos = 0; cargar(); }, 2500));
+    // La dirección deja de llevar el id de Stripe: así se puede guardar o compartir la página sin él.
+    if (q.get("sesion")) history.replaceState(null, "", "descarga.html?compra=" + encodeURIComponent(d.enlace.split("/").pop()));
+  }).catch(() => fallo("No se pudo cargar tu descarga.", "Revisa tu conexión y recarga la página."));
+  cargar();
+})();
+</script>
+<script src="assets/js/motion.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "aured-studio-web",
+  "private": true,
+  "description": "Web de Aured Studio. Sin build: Netlify publica la carpeta tal cual; esto solo instala lo que usan las funciones.",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.13"
+  }
+}
