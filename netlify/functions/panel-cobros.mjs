@@ -7,7 +7,8 @@
 //
 // Variables de entorno (Netlify > Project configuration > Environment variables):
 //   PANEL_GITHUB_TOKEN  (ya existe: sirve para comprobar la sesión del panel)
-//   STRIPE_SECRET_KEY   (clave restringida de Stripe, solo lectura de «Checkout Sessions»; rk_live_… o rk_test_…)
+//   STRIPE_SECRET_KEY   (clave de Stripe; la comparte con la venta de plantillas, que necesita escribir en
+//                        «Checkout Sessions»: una clave restringida rk_… con ese permiso sirve para las dos)
 import { createHash, timingSafeEqual } from "node:crypto";
 
 const IVA = 0.21;

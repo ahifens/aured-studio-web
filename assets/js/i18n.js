@@ -410,7 +410,22 @@
       "Licence, delivery, right of withdrawal for digital content and support.",
       "Licence, livraison, droit de rétractation pour les contenus numériques et assistance.",
       "Lizenz, Lieferung, Widerrufsrecht bei digitalen Inhalten und Support.",
-      "ライセンス、納品、デジタルコンテンツの撤回権、サポート。"]
+      "ライセンス、納品、デジタルコンテンツの撤回権、サポート。"],
+    /* Venta de plantillas (Stripe Checkout) */
+    "Comprar": ["Buy", "Acheter", "Kaufen", "購入する"],
+    "Te la instalamos": ["We’ll set it up", "On l’installe pour vous", "Wir richten sie ein", "導入を依頼"],
+    "Abriendo el pago…": ["Opening checkout…", "Ouverture du paiement…", "Zahlung wird geöffnet …", "決済画面を開いています…"],
+    "No se ha podido iniciar el pago. Inténtalo de nuevo o escríbenos.": ["We couldn’t start the payment. Please try again or get in touch.", "Impossible de lancer le paiement. Réessayez ou écrivez-nous.", "Die Zahlung konnte nicht gestartet werden. Bitte versuchen Sie es erneut oder schreiben Sie uns.", "決済を開始できませんでした。もう一度お試しいただくか、お問い合わせください。"],
+    "La venta online aún no está activa. Escríbenos y te la enviamos.": ["Online sales aren’t live yet. Get in touch and we’ll send it to you.", "La vente en ligne n’est pas encore active. Écrivez-nous et nous vous l’enverrons.", "Der Online-Verkauf ist noch nicht aktiv. Schreiben Sie uns, dann senden wir sie Ihnen.", "オンライン販売はまだ準備中です。お問い合わせいただければお送りします。"],
+    "Esta plantilla no está a la venta online.": ["This template isn’t available to buy online.", "Ce modèle n’est pas vendu en ligne.", "Diese Vorlage ist nicht online erhältlich.", "このテンプレートはオンラインでは販売していません。"],
+    "Pago completado · Aured Studio": ["Payment complete · Aured Studio", "Paiement effectué · Aured Studio", "Zahlung abgeschlossen · Aured Studio", "お支払い完了 · Aured Studio"],
+    "Pago completado.": ["Payment complete.", "Paiement effectué.", "Zahlung abgeschlossen.", "お支払いが完了しました。"],
+    "Gracias por tu compra. Te hemos enviado el enlace de descarga a tu correo; también puedes descargarla ahora.": [
+      "Thanks for your purchase. We’ve emailed you the download link; you can also download it now.",
+      "Merci pour votre achat. Nous vous avons envoyé le lien de téléchargement par e-mail ; vous pouvez aussi le télécharger maintenant.",
+      "Vielen Dank für Ihren Kauf. Den Download-Link haben wir Ihnen per E-Mail geschickt; Sie können die Vorlage auch jetzt herunterladen.",
+      "ご購入ありがとうございます。ダウンロードリンクをメールでお送りしました。今すぐダウンロードすることもできます。"],
+    "Descargar plantilla": ["Download template", "Télécharger le modèle", "Vorlage herunterladen", "テンプレートをダウンロード"]
   };
 
   /* Catalán: "español": "català" (mismas claves que el diccionario de arriba) */
@@ -676,7 +691,17 @@
     "Política de cookies": "Política de galetes",
     "Esta web no instala cookies propias de analítica ni publicidad. Solo guarda en tu navegador tus preferencias de tema (claro u oscuro) e idioma.": "Aquesta web no instal·la galetes pròpies d’analítica ni de publicitat. Només desa al teu navegador les teves preferències de tema (clar o fosc) i d’idioma.",
     "Condiciones de venta de plantillas": "Condicions de venda de plantilles",
-    "Licencia, entrega, derecho de desistimiento en contenido digital y soporte.": "Llicència, lliurament, dret de desistiment en contingut digital i suport."
+    "Licencia, entrega, derecho de desistimiento en contenido digital y soporte.": "Llicència, lliurament, dret de desistiment en contingut digital i suport.",
+    "Comprar": "Comprar",
+    "Te la instalamos": "Te la instal·lem",
+    "Abriendo el pago…": "Obrint el pagament…",
+    "No se ha podido iniciar el pago. Inténtalo de nuevo o escríbenos.": "No s’ha pogut iniciar el pagament. Torna-ho a provar o escriu-nos.",
+    "La venta online aún no está activa. Escríbenos y te la enviamos.": "La venda en línia encara no està activa. Escriu-nos i te l’enviem.",
+    "Esta plantilla no está a la venta online.": "Aquesta plantilla no es ven en línia.",
+    "Pago completado · Aured Studio": "Pagament completat · Aured Studio",
+    "Pago completado.": "Pagament completat.",
+    "Gracias por tu compra. Te hemos enviado el enlace de descarga a tu correo; también puedes descargarla ahora.": "Gràcies per la teva compra. T’hem enviat l’enllaç de descàrrega al correu; també la pots descarregar ara.",
+    "Descargar plantilla": "Descarrega la plantilla"
   };
   for (const k in CA) (T[k] ||= [])[IDX.ca] = CA[k];
 

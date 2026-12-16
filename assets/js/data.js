@@ -12,6 +12,10 @@ window.AURED = {
 
   // Plantillas genéricas a la venta. Precios en euros SIN IVA (pendiente de confirmar IVA con el asesor).
   // Fuente: Tabla de precios Aured Studio (2026-12-15), basada en ThemeForest, Webflow, Framer y tarifas freelance en España.
+  //
+  // Venta online (Stripe Checkout): añade a una plantilla `archivo` con la ruta de su ZIP en el bucket
+  // privado de Supabase Storage, p. ej. archivo: "nucleo/nucleo-1.0.zip". Solo las que tienen `archivo`
+  // muestran «Comprar»; el resto sigue con «La quiero» (formulario de encargo). Ver docs/venta-plantillas.md.
   plantillas: [
     { slug: "nucleo", nombre: "Núcleo", categoria: "corporativa", precio: 59,
       resumen: "Web corporativa de 5 páginas para pymes y autónomos.",

@@ -245,6 +245,7 @@ a:hover { color: var(--color-accent-hover); }
 .tpl__price { display: flex; align-items: baseline; gap: .375rem; }
 .tpl__price strong { font: 700 1.75rem/1 var(--font-display); letter-spacing: -0.04em; }
 .tpl__price span { font: 500 .75rem/1 var(--font-mono); color: var(--color-text-tertiary); }
+.tpl__acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
 
 /* ---------- Proceso: el logo se monta paso a paso ---------- */
 .process { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line-strong); border-left: 1px solid var(--line-strong); }

@@ -143,10 +143,27 @@
       <ul>${t.incluye.map(i => `<li>${icon("check")}${esc(i)}</li>`).join("")}</ul>
       <div class="tpl__foot">
         <div class="tpl__price"><strong>${eur(t.precio)}</strong><span>+ IVA</span></div>
-        <a class="btn btn--primary btn--sm" href="encargar.html?plantilla=${encodeURIComponent(t.slug)}">La quiero</a>
+        ${t.archivo
+          ? `<span class="tpl__acts"><a class="btn btn--secondary btn--sm" href="encargar.html?plantilla=${encodeURIComponent(t.slug)}">Te la instalamos</a><button class="btn btn--primary btn--sm" type="button" data-comprar="${esc(t.slug)}">Comprar</button></span>`
+          : `<a class="btn btn--primary btn--sm" href="encargar.html?plantilla=${encodeURIComponent(t.slug)}">La quiero</a>`}
       </div>
     </article>`;
   };
+
+  /* Compra de plantillas: /api/comprar crea el pago en Stripe Checkout y devuelve su URL */
+  d.addEventListener("click", async e => {
+    const b = e.target.closest("[data-comprar]"); if (!b || b.disabled) return;
+    const t = s => window.auredI18n ? window.auredI18n.t(s) : s;
+    const txt = b.textContent; b.disabled = true; b.setAttribute("aria-busy", "true"); b.textContent = t("Abriendo el pago…");
+    try {
+      const r = await fetch("/api/comprar", { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ plantilla: b.dataset.comprar, idioma: window.auredI18n?.lang || "es" }) });
+      const res = await r.json().catch(() => ({}));
+      if (r.ok && res.url) { location.href = res.url; return; }
+      alert(t(res.error || "No se ha podido iniciar el pago. Inténtalo de nuevo o escríbenos."));
+    } catch { alert(t("No se ha podido iniciar el pago. Inténtalo de nuevo o escríbenos.")); }
+    b.disabled = false; b.removeAttribute("aria-busy"); b.textContent = txt;
+  });
 
   /* Mosaico del titular: rellena cada hueco con teselas que encajan */
   const fillMosaic = () => d.querySelectorAll(".mosaic").forEach((m, k) => {
