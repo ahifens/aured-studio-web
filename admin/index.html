@@ -17,6 +17,16 @@
       if (!u || !u.token) location.replace("/api/panel-acceso");
     })();
   </script>
+  <!-- Acceso directo a Cobros (/admin/cobros/), siempre visible sobre el panel -->
+  <a id="aured-cobros" href="/admin/cobros/">Cobros</a>
+  <style>
+    #aured-cobros{position:fixed;left:1rem;bottom:1rem;z-index:2147483000;display:inline-flex;align-items:center;gap:.4rem;
+      padding:.55rem 1rem;border-radius:999px;background:#2a4bf2;color:#fff;font:600 .875rem/1 system-ui,-apple-system,"Segoe UI",sans-serif;
+      text-decoration:none;box-shadow:0 4px 14px rgba(10,11,16,.2)}
+    #aured-cobros::before{content:"€";font-weight:700}
+    #aured-cobros:hover{background:#1f3ad0}
+    #aured-cobros:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 4px #2a4bf2}
+  </style>
   <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
 </body>
 </html>
