@@ -1,11 +1,11 @@
-/* Aured Studio — movimiento. Respeta prefers-reduced-motion. */
+/* Aured Studio — movimiento («Mosaico»). Respeta prefers-reduced-motion. */
 (() => {
   const d = document, root = d.documentElement;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   /* Índice para escalonar revelados dentro de cada grupo */
-  d.querySelectorAll(".grid, .steps, .faq, .compare, .hero__copy").forEach(g => {
+  d.querySelectorAll(".grid, .svc, .process, .faq, .shelf, .perks").forEach(g => {
     [...g.children].forEach((c, i) => c.style.setProperty("--i", i));
   });
   d.querySelectorAll(".phone__bar span").forEach((s, i) => s.style.setProperty("--i", i));
@@ -29,80 +29,68 @@
     requestAnimationFrame(step);
   };
 
-  /* Titular: cada palabra emerge de su línea */
-  d.querySelectorAll(".display").forEach(h => {
+  /* Titulares: cada palabra emerge de su línea */
+  const split = h => {
     let i = 0;
-    h.innerHTML = h.textContent.trim().split(/\s+/).map(w => `<span class="w"><span style="--i:${i++}">${w}</span></span>`).join(" ");
+    h.innerHTML = h.innerHTML.trim().split(/\s+(?![^<]*>)/).map(w => `<span class="w"><span style="--i:${i++}">${w}</span></span>`).join(" ");
     h.classList.add("split");
-    requestAnimationFrame(() => requestAnimationFrame(() => h.classList.add("is-in")));
-  });
+  };
+  d.querySelectorAll(".page-head .display").forEach(h => { split(h); requestAnimationFrame(() => requestAnimationFrame(() => h.classList.add("is-in"))); });
 
-  /* Hero */
+  /* Portada: las líneas entran desde lados opuestos y el mosaico se monta tesela a tesela */
   const hero = d.querySelector(".hero");
   if (hero) {
-    [...d.querySelectorAll(".hero__copy > :not(h1)")].forEach((el, k) => { el.classList.add("hero-in"); el.style.setProperty("--d", 350 + k * 110 + "ms"); });
-    const mock = hero.querySelector(".mock"); mock?.classList.add("build");
-    mock && [...mock.children].forEach((c, i) => c.style.setProperty("--i", i));
+    hero.querySelectorAll(".hero__top, .hero__row > *").forEach((el, k) => { el.classList.add("hero-in"); el.style.setProperty("--d", 500 + k * 110 + "ms"); });
+    const build = () => hero.querySelectorAll(".mosaic").forEach(m => [...m.children].forEach((t, i) => t.style.setProperty("--i", i % 40)));
+    build();
+    requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add("is-in")));
 
-    // Nodos en las intersecciones de la retícula y teselas flotantes
-    const fx = d.createElement("div"); fx.className = "hero__fx"; fx.setAttribute("aria-hidden", "true");
-    const pts = [[7, 3], [12, 2], [15, 6], [10, 7], [18, 4], [5, 8], [14, 9], [17, 1]];
-    fx.innerHTML = pts.map(([x, y], i) => `<i class="hero__node" style="left:${x * 64}px;top:${y * 64}px;animation-delay:${i * 0.75}s"></i>`).join("")
-      + '<i class="hero__tile" style="width:180px;height:180px;right:6%;top:12%"></i><i class="hero__tile hero__tile--b" style="width:120px;height:120px;right:14%;top:22%"></i>';
-    hero.prepend(fx);
-
-    requestAnimationFrame(() => requestAnimationFrame(() => hero.querySelectorAll(".hero-in, .build, .float-card").forEach(e => e.classList.add("is-in"))));
-
-    // Escritura de la URL
-    const url = hero.querySelector(".browser__url");
-    if (url) {
-      const txt = url.textContent; url.textContent = ""; const caret = d.createElement("span"); caret.className = "caret";
-      const t = d.createTextNode(""); url.append(t, caret);
-      let n = 0; setTimeout(function type() { t.data = txt.slice(0, ++n); if (n < txt.length) setTimeout(type, 55 + Math.random() * 60); }, 700);
-    }
-
-    // Anillo de rendimiento + contador
-    const score = hero.querySelector(".score");
-    if (score) {
-      score.innerHTML = '<svg viewBox="0 0 36 36" aria-hidden="true"><circle class="track" cx="18" cy="18" r="15.9" pathLength="100"/><circle class="bar" cx="18" cy="18" r="15.9" pathLength="100"/></svg><span class="n">0</span>';
-      setTimeout(() => countUp(score.querySelector(".n"), 100, 1600, v => Math.round(v)), 1100);
-    }
-
-    // Inclinación del navegador con el ratón
-    const vis = hero.querySelector(".hero__visual"), br = vis?.querySelector(".browser");
-    if (fine && br) {
+    // Las teselas se encienden al pasar el cursor
+    if (fine) {
+      const lit = new Map();
       hero.addEventListener("pointermove", e => {
-        const r = vis.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-        br.style.setProperty("--ry", (-6 + x * 8).toFixed(2) + "deg"); br.style.setProperty("--rx", (2 - y * 6).toFixed(2) + "deg");
-      });
-      hero.addEventListener("pointerleave", () => { br.style.removeProperty("--ry"); br.style.removeProperty("--rx"); });
+        const t = e.target.closest?.(".mosaic i"); if (!t || t.classList.contains("lit")) return;
+        t.classList.add("lit"); clearTimeout(lit.get(t));
+        lit.set(t, setTimeout(() => t.classList.remove("lit"), 700));
+      }, { passive: true });
     }
+    // Y de vez en cuando, alguna cambia sola
+    let idle = setInterval(() => {
+      if (d.hidden) return;
+      const all = hero.querySelectorAll(".mosaic i:not(.k):not(.a):not(.u)");
+      const t = all[Math.floor(Math.random() * all.length)]; if (!t) return;
+      t.classList.add("lit"); setTimeout(() => t.classList.remove("lit"), 900);
+    }, 1400);
+    addEventListener("pagehide", () => clearInterval(idle));
   }
 
-  /* Proceso y FinaPocket */
-  once(d.querySelectorAll(".steps"), el => el.classList.add("is-in"), { rootMargin: "0px 0px -25% 0px" });
+  /* Proceso: el logo se monta fase a fase */
+  once(d.querySelectorAll(".process"), el => el.classList.add("is-in"), { rootMargin: "0px 0px -20% 0px" });
+
+  /* Dos caminos: las dos teselas se acercan hasta solaparse */
+  once(d.querySelectorAll(".paths"), el => el.classList.add("is-in"), { rootMargin: "0px 0px -20% 0px" });
+
+  /* FinaPocket */
   once(d.querySelectorAll(".product"), el => {
     el.classList.add("is-in");
     const amt = el.querySelector(".phone__amt");
     if (amt) { const f = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: "always" }); countUp(amt, 1250.5, 1400, v => f.format(v) + " €"); }
   });
 
-  /* Tarjetas: foco que sigue al cursor */
-  if (fine) d.addEventListener("pointermove", e => {
-    const c = e.target.closest?.(".card"); if (!c) return;
-    const r = c.getBoundingClientRect();
-    c.style.setProperty("--mx", e.clientX - r.left + "px"); c.style.setProperty("--my", e.clientY - r.top + "px");
-  }, { passive: true });
+  /* Llamada final: el logo gira al entrar */
+  once(d.querySelectorAll(".finale"), el => el.classList.add("is-in"));
 
-  /* Filtros: píldora deslizante y tarjetas que reaparecen */
+  /* Casos: la imagen se desplaza un poco con el scroll */
+  const frames = () => d.querySelectorAll(".case__frame img");
+  let pt = false;
+  const par = () => { frames().forEach(img => { const r = img.parentElement.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+    const k = (r.top + r.height / 2 - innerHeight / 2) / innerHeight; img.style.translate = `0 ${(k * -18).toFixed(1)}px`; }); pt = false; };
+  addEventListener("scroll", () => { if (!pt) { pt = true; requestAnimationFrame(par); } }, { passive: true });
+
+  /* Filtros: los casos reaparecen */
   d.querySelectorAll("[data-filter]").forEach(f => {
-    const pill = d.createElement("span"); pill.className = "filters__pill"; pill.setAttribute("aria-hidden", "true"); f.prepend(pill);
-    const place = () => { const b = f.querySelector('[aria-pressed="true"]'); if (!b) return;
-      pill.style.width = b.offsetWidth + "px"; pill.style.height = b.offsetHeight + "px"; pill.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop}px)`; };
-    place(); addEventListener("resize", place); d.fonts?.ready.then(place);
     f.addEventListener("click", e => {
       if (!e.target.closest("button")) return;
-      requestAnimationFrame(place);
       let k = 0;
       d.querySelector(f.dataset.filter)?.querySelectorAll("[data-type]").forEach(c => {
         if (c.hidden) return; c.classList.remove("pop"); void c.offsetWidth; c.style.setProperty("--k", k++); c.classList.add("pop");

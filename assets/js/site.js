@@ -17,13 +17,14 @@
     code: '<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',
     plug: '<path d="M12 22v-5M9 8V2M15 8V2M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>',
     pen: '<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/>',
+    external: '<path d="M7 17 17 7M8 7h9v9"/>',
     zap: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>'
   };
   const icon = (n, cls = "icon") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ""}</svg>`;
   window.auredIcon = icon;
   d.querySelectorAll("[data-icon]").forEach(el => { el.insertAdjacentHTML("afterbegin", icon(el.dataset.icon)); });
 
-  const logo = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="13.5" height="13.5" rx="4" fill="var(--color-text-primary)"/><rect x="9" y="9" width="13.5" height="13.5" rx="4" fill="var(--color-accent-default)"/><rect x="9" y="9" width="6" height="6" rx="1.5" fill="var(--color-bg-canvas)"/></svg>`;
+  const logo = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="13.5" height="13.5" rx="4" fill="var(--color-text-primary)"/><rect x="9" y="9" width="13.5" height="13.5" rx="4" fill="var(--color-accent-default)"/><rect x="9" y="9" width="6" height="6" rx="1.5" fill="var(--paper)"/></svg>`;
   const page = d.body.dataset.page || "";
   const cur = p => (p === page ? ' aria-current="page"' : "");
 
@@ -35,15 +36,15 @@
     <div class="container header__in">
       <a class="brand" href="index.html" aria-label="Aured Studio, inicio">${logo}<span class="brand__name">aured <span>studio</span></span></a>
       <nav class="nav" id="nav" aria-label="Principal">
-        <a href="index.html#servicios"${cur("servicios")}>Servicios</a>
         <a href="index.html#trabajos"${cur("trabajos")}>Trabajos</a>
+        <a href="index.html#servicios"${cur("servicios")}>Servicios</a>
         <a href="plantillas.html"${cur("plantillas")}>Plantillas</a>
         <a href="index.html#proceso">Proceso</a>
         <a href="encargar.html"${cur("encargar")}>Encargar</a>
       </nav>
       <div class="header__actions">
         <button class="btn btn--ghost btn--sm theme-btn" type="button" aria-label="Cambiar tema">${icon("sun", "icon sun")}${icon("moon", "icon moon")}</button>
-        <a class="btn btn--primary btn--sm" href="encargar.html">Pide presupuesto</a>
+        <a class="btn btn--primary btn--sm" href="encargar.html">Pide presupuesto ${icon("arrow")}</a>
         <button class="btn btn--ghost btn--sm menu-btn" type="button" aria-controls="nav" aria-expanded="false" aria-label="Abrir menú">${icon("menu")}</button>
       </div>
     </div>
@@ -100,30 +101,68 @@
   const esc = s => String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   const eur = n => n == null ? '<span class="placeholder">precio</span>' : new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n);
 
-  window.auredWorkCard = p => `
-    <${p.url ? "a" : "article"} class="card ${p.url ? "card--link " : ""}work reveal"${p.url ? ` href="${esc(p.url)}"` : ""} data-type="${esc(p.tipo)}"${/^https?:/.test(p.url) ? ' target="_blank" rel="noopener"' : ""}>
-      <div class="work__media">${p.imagen ? `<img src="${esc(p.imagen)}" alt="" loading="lazy">` :
-        `<div class="work__ph" aria-hidden="true">${p.dominio ? `<div class="browser__url" style="margin:0 0 .25rem;flex:none">${esc(p.dominio)}</div>` : ""}<div class="mock__bar" style="width:30%"></div><div class="mock__title" style="height:1rem;width:70%"></div><div class="mock__bar" style="width:90%"></div><div class="mock__bar" style="width:60%"></div><div class="mock__bar mock__bar--accent" style="width:5rem;height:1.25rem;margin-top:.25rem"></div></div>`}</div>
-      <div class="work__body">
-        <div class="work__meta"><span>${esc(p.cliente)}</span><span class="mono">${esc(p.anio || "")}</span></div>
-        <h3 class="h3">${esc(p.titulo)}${/^https?:/.test(p.url) ? ' <span class="sr-only">(abre en otra pestaña)</span>' : ""}</h3>
-        <p>${esc(p.resumen)}</p>
-        <div class="tags">${(p.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}${p.estado ? `<span class="tag tag--accent">${esc(p.estado)}</span>` : ""}${p.ejemplo ? '<span class="tag tag--warning">Ejemplo</span>' : ""}</div>
-      </div>
-    </${p.url ? "a" : "article"}>`;
+  /* Mosaico: patrón estable a partir de un texto (mismo nombre, mismo dibujo) */
+  const seed = str => { let h = 2166136261; for (const ch of String(str)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296; };
+  window.auredSeed = seed;
 
-  window.auredTplCard = t => `
-    <article class="card tpl reveal" data-type="${esc(t.categoria)}">
-      <div class="work__media" style="margin:-1.5rem -1.5rem .5rem;border-radius:1rem 1rem 0 0"><div class="work__ph" aria-hidden="true"><div class="mock__bar" style="width:25%"></div><div class="mock__title" style="height:.875rem;width:60%"></div><div class="mock__bar" style="width:85%"></div><div class="mock__cards"><div class="mock__card"></div><div class="mock__card"></div><div class="mock__card"></div></div></div></div>
-      <div class="tags"><span class="tag">${esc(t.categoria)}</span>${t.ejemplo ? '<span class="tag tag--warning">Ejemplo</span>' : ""}</div>
-      <h3 class="h3">${esc(t.nombre)}</h3>
+  window.auredWorkCard = p => {
+    const ext = /^https?:/.test(p.url || "");
+    const tag = p.url ? "a" : "article";
+    const rnd = seed(p.titulo);
+    const ph = Array.from({ length: 24 }, () => `<i${rnd() < .12 ? ' style="background:var(--color-accent-default);border:0"' : ""}></i>`).join("");
+    return `
+    <${tag} class="case reveal"${p.url ? ` href="${esc(p.url)}"` : ""} data-type="${esc(p.tipo)}"${ext ? ' target="_blank" rel="noopener"' : ""}>
+      <div class="case__media">
+        <div class="case__frame">${p.imagen ? `<img src="${esc(p.imagen)}" alt="" loading="lazy">` : `<div class="case__ph" aria-hidden="true">${ph}</div>`}</div>
+        ${p.url ? `<span class="case__tile" aria-hidden="true">${icon(ext ? "external" : "arrow")}</span>` : ""}
+      </div>
+      <div class="case__body">
+        <div class="case__num"><span class="mono">${esc(p.anio || "")}</span></div>
+        <h3 class="case__title">${esc(p.titulo)}${ext ? ' <span class="sr-only">(abre en otra pestaña)</span>' : ""}</h3>
+        <span class="case__client">${esc(p.cliente || "")}</span>
+        <p>${esc(p.resumen || "")}</p>
+        <div class="tags">${(p.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}${p.estado ? `<span class="tag tag--accent">${esc(p.estado)}</span>` : ""}${p.ejemplo ? '<span class="tag tag--warning">Ejemplo</span>' : ""}</div>
+        ${p.url ? `<span class="case__go">${ext ? `Visitar ${esc(p.dominio || "la web")}` : "Ver más"} ${icon(ext ? "external" : "arrow")}</span>` : ""}
+      </div>
+    </${tag}>`;
+  };
+
+  window.auredTplCard = t => {
+    const rnd = seed(t.slug);
+    const prev = Array.from({ length: 24 }, (_, i) => {
+      const r = rnd();
+      const cls = i < 6 ? (i === 0 ? "k" : i === 5 ? "a" : "") : r < .14 ? "k" : r < .24 ? "a" : "";
+      return `<i${cls ? ` class="${cls}"` : ""}></i>`;
+    }).join("");
+    return `
+    <article class="tpl reveal" data-type="${esc(t.categoria)}">
+      <div class="tpl__prev" aria-hidden="true">${prev}</div>
+      <div class="tpl__top"><span>${esc(t.categoria)}</span>${t.ejemplo ? '<span class="tag tag--warning">Ejemplo</span>' : ""}</div>
+      <h3>${esc(t.nombre)}</h3>
       <p>${esc(t.resumen)}</p>
       <ul>${t.incluye.map(i => `<li>${icon("check")}${esc(i)}</li>`).join("")}</ul>
       <div class="tpl__foot">
-        <div class="tpl__price"><strong>${eur(t.precio)}</strong><span class="muted" style="font-size:.8125rem">+ IVA</span></div>
-        <a class="btn btn--secondary btn--sm" href="encargar.html?plantilla=${encodeURIComponent(t.slug)}">La quiero</a>
+        <div class="tpl__price"><strong>${eur(t.precio)}</strong><span>+ IVA</span></div>
+        <a class="btn btn--primary btn--sm" href="encargar.html?plantilla=${encodeURIComponent(t.slug)}">La quiero</a>
       </div>
     </article>`;
+  };
+
+  /* Mosaico del titular: rellena cada hueco con teselas que encajan */
+  const fillMosaic = () => d.querySelectorAll(".mosaic").forEach((m, k) => {
+    const cs = getComputedStyle(m), t = parseFloat(cs.gridAutoRows) || 40, g = parseFloat(cs.rowGap) || 6;
+    const cols = Math.max(1, Math.floor((m.clientWidth + g) / (t + g))), rows = Math.max(1, Math.floor((m.clientHeight + g) / (t + g)));
+    const n = cols * rows; if (m.childElementCount === n) return;
+    const rnd = seed("aured" + k);
+    m.innerHTML = Array.from({ length: n }, (_, i) => {
+      const r = rnd(), c = i % cols;
+      // Densidad mayor junto al texto: en «a» a la izquierda, en «b» (rtl) también al principio
+      const near = 1 - c / cols;
+      const cls = i === 1 + cols ? "u" : r < .1 + near * .18 ? "k" : r < .16 + near * .24 ? "a" : "";
+      return cls === "u" ? `<i class="u">${logo}</i>` : `<i${cls ? ` class="${cls}"` : ""}></i>`;
+    }).join("");
+  });
+  if (d.querySelector(".mosaic")) { fillMosaic(); d.fonts?.ready.then(fillMosaic); let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(fillMosaic, 150); }); }
 
   /* Filtros genéricos: <div class="filters" data-filter="#lista"> */
   d.querySelectorAll("[data-filter]").forEach(f => {
