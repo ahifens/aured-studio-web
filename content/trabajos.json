@@ -13,6 +13,44 @@
       "url": "https://www.komadeck.art",
       "dominio": "komadeck.art",
       "imagen": "assets/img/komadeck.webp",
+      "traducciones": {
+        "en": {
+          "cliente": "Platform for artists",
+          "resumen": "Art commissions with verified artists, with payment held until each milestone is approved and a watermark on every piece.",
+          "estado": "",
+          "tags": [
+            "Web platform",
+            "Milestone payments"
+          ]
+        },
+        "fr": {
+          "cliente": "Plateforme pour artistes",
+          "resumen": "Commandes d’art auprès d’artistes vérifiés, avec paiement bloqué jusqu’à la validation de chaque étape et filigrane sur chaque œuvre.",
+          "estado": "",
+          "tags": [
+            "Plateforme web",
+            "Paiements par étapes"
+          ]
+        },
+        "de": {
+          "cliente": "Plattform für Künstler",
+          "resumen": "Kunstaufträge an verifizierte Künstler – Zahlung wird bis zur Freigabe jedes Meilensteins zurückgehalten, jedes Werk mit Wasserzeichen.",
+          "estado": "",
+          "tags": [
+            "Webplattform",
+            "Zahlung nach Meilensteinen"
+          ]
+        },
+        "ja": {
+          "cliente": "アーティスト向けプラットフォーム",
+          "resumen": "認証済みアーティストへのアート制作依頼。各マイルストーンの承認まで支払いを保留し、すべての作品に透かしを入れます。",
+          "estado": "",
+          "tags": [
+            "Webプラットフォーム",
+            "マイルストーン決済"
+          ]
+        }
+      },
       "visible": true
     },
     {
@@ -27,6 +65,40 @@
       "url": "https://rupestore-1.onrender.com/",
       "dominio": "rupestore-1.onrender.com",
       "imagen": "assets/img/rupestore.webp",
+      "traducciones": {
+        "en": {
+          "cliente": "Sportswear shop",
+          "resumen": "Catalogue by category, VIP Customer card and orders coordinated via WhatsApp.",
+          "estado": "",
+          "tags": [
+            "Online shop"
+          ]
+        },
+        "fr": {
+          "cliente": "Boutique de vêtements de sport",
+          "resumen": "Catalogue par catégories, carte Client VIP et commandes coordonnées via WhatsApp.",
+          "estado": "",
+          "tags": [
+            "Boutique en ligne"
+          ]
+        },
+        "de": {
+          "cliente": "Sportbekleidungsgeschäft",
+          "resumen": "Katalog nach Kategorien, VIP-Kundenkarte und Bestellungen per WhatsApp.",
+          "estado": "",
+          "tags": [
+            "Onlineshop"
+          ]
+        },
+        "ja": {
+          "cliente": "スポーツウェアショップ",
+          "resumen": "カテゴリ別の商品一覧、VIP会員カード、WhatsAppでの注文対応。",
+          "estado": "",
+          "tags": [
+            "ネットショップ"
+          ]
+        }
+      },
       "visible": true
     },
     {
@@ -41,6 +113,44 @@
       "anio": "2026",
       "estado": "Lanzamiento en 2027",
       "imagen": "assets/img/crn.webp",
+      "traducciones": {
+        "en": {
+          "cliente": "Gaming community",
+          "resumen": "Community with accounts, rankings and tournaments. Each profile links to Discord, Steam, Epic Games, GOG and Twitch.",
+          "estado": "Launching in 2027",
+          "tags": [
+            "Web platform",
+            "Community"
+          ]
+        },
+        "fr": {
+          "cliente": "Communauté gaming",
+          "resumen": "Communauté avec comptes, classement et tournois. Chaque profil se connecte à Discord, Steam, Epic Games, GOG et Twitch.",
+          "estado": "Lancement en 2027",
+          "tags": [
+            "Plateforme web",
+            "Communauté"
+          ]
+        },
+        "de": {
+          "cliente": "Gaming-Community",
+          "resumen": "Community mit Konten, Rangliste und Turnieren. Jedes Profil wird mit Discord, Steam, Epic Games, GOG und Twitch verknüpft.",
+          "estado": "Start 2027",
+          "tags": [
+            "Webplattform",
+            "Community"
+          ]
+        },
+        "ja": {
+          "cliente": "ゲーマーコミュニティ",
+          "resumen": "アカウント、ランキング、大会機能を備えたコミュニティ。各プロフィールは Discord、Steam、Epic Games、GOG、Twitch と連携します。",
+          "estado": "2027年公開予定",
+          "tags": [
+            "Webプラットフォーム",
+            "コミュニティ"
+          ]
+        }
+      },
       "visible": true
     },
     {
@@ -55,6 +165,44 @@
       "anio": "2026",
       "estado": "En desarrollo",
       "url": "#finapocket",
+      "traducciones": {
+        "en": {
+          "cliente": "Our own product",
+          "resumen": "Personal and family finance app. Design, development and product.",
+          "estado": "In development",
+          "tags": [
+            "App",
+            "Product"
+          ]
+        },
+        "fr": {
+          "cliente": "Produit maison",
+          "resumen": "Application de finances personnelles et familiales. Design, développement et produit.",
+          "estado": "En développement",
+          "tags": [
+            "Appli",
+            "Produit"
+          ]
+        },
+        "de": {
+          "cliente": "Eigenes Produkt",
+          "resumen": "App für persönliche und Familienfinanzen. Design, Entwicklung und Produkt.",
+          "estado": "In Entwicklung",
+          "tags": [
+            "App",
+            "Produkt"
+          ]
+        },
+        "ja": {
+          "cliente": "自社プロダクト",
+          "resumen": "個人・家族向けの家計管理アプリ。デザイン、開発、プロダクト運営まで担当。",
+          "estado": "開発中",
+          "tags": [
+            "アプリ",
+            "プロダクト"
+          ]
+        }
+      },
       "visible": true
     }
   ]

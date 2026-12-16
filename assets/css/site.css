@@ -83,6 +83,33 @@ a:hover { color: var(--color-accent-hover); }
 [data-theme="dark"] .theme-btn .moon { display: block; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .theme-btn .sun { display: none; } :root:not([data-theme]) .theme-btn .moon { display: block; } }
 
+/* Selector de idioma (esquina del header) */
+.lang { position: relative; }
+.lang__btn { gap: .375rem; padding-inline: .625rem; }
+.lang__code { font: 500 .75rem/1 var(--font-mono); letter-spacing: .06em; }
+.lang__menu { position: absolute; top: calc(100% + .5rem); right: 0; z-index: calc(var(--z-sticky) + 1); min-width: 11rem; margin: 0; padding: .375rem; list-style: none; background: var(--paper); border: 1px solid var(--line-strong); border-radius: var(--radius-lg, 12px); box-shadow: 0 12px 32px -12px rgb(10 11 16 / .25); }
+.lang__menu[hidden] { display: none; }
+.lang__menu button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 1rem; padding: .625rem .75rem; border: 0; border-radius: calc(var(--radius-lg, 12px) - 4px); background: none; color: var(--color-text-secondary); font: 500 .9375rem/1.2 var(--font-sans); text-align: left; cursor: pointer; }
+.lang__menu button:hover, .lang__menu button:focus-visible { background: var(--line); color: var(--color-text-primary); }
+.lang__menu button[aria-pressed="true"] { color: var(--color-text-primary); font-weight: 600; }
+.lang__menu button[aria-pressed="true"] .lang__k { background: var(--color-accent-default); border-color: var(--color-accent-default); color: #fff; }
+.lang__k { font: 500 .6875rem/1 var(--font-mono); letter-spacing: .06em; padding: .25rem .375rem; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--color-text-tertiary); }
+
+.brand__name { white-space: nowrap; }
+.brand svg { flex: none; }
+@media (max-width: 35.99rem) { .lang__btn .icon { display: none; } .header__in { gap: var(--space-4); } .header__actions { gap: 0; } .header__actions .btn--sm { padding-inline: .625rem; } }
+
+/* Japonés: fuente con glifos japoneses y espaciado natural */
+:root:lang(ja) {
+  --font-display: "Manrope", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-sans: "Inter", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  line-break: strict;
+}
+:lang(ja) .hero__title { --fs: clamp(2.5rem, 8.5vw, 7.5rem); letter-spacing: -0.02em; }
+:lang(ja) .display, :lang(ja) .h2, :lang(ja) .finale__title { letter-spacing: -0.01em; }
+:lang(ja) .hero__top { text-transform: none; }
+:lang(ja) .page-head .display { font-size: clamp(2.25rem, 6vw, 4.75rem); max-width: 20ch; }
+
 /* ---------- Portada: titular en mosaico ---------- */
 .hero { position: relative; padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(3rem, 7vw, 5.5rem); }
 .hero__top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; padding-bottom: var(--space-4); border-bottom: 1px solid var(--line); font: 500 .75rem/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--color-text-tertiary); }
