@@ -13,7 +13,7 @@
 //   DESCARGA_HORAS=48          (opcional) horas que vale el enlace
 //   DESCARGA_MAX=3             (opcional) descargas por compra
 //   ALMACEN=supabase           (opcional) de dónde salen los .zip
-//   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_BUCKET=plantillas
+//   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (sb_secret_… o la antigua service_role), SUPABASE_BUCKET=plantillas
 //   RESEND_API_KEY, RESEND_FROM («Aured Studio <hola@auredstudio.es>», dominio verificado en Resend)
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import vm from "node:vm";
@@ -154,7 +154,8 @@ const ALMACENES = {
     const ruta = archivo.split("/").map(encodeURIComponent).join("/");
     const r = await fetch(`${base}/storage/v1/object/sign/${encodeURIComponent(bucket)}/${ruta}`, {
       method: "POST",
-      headers: { apikey: clave, authorization: `Bearer ${clave}`, "content-type": "application/json" },
+      // Claves nuevas de Supabase (sb_secret_…) van solo en «apikey»; la antigua service_role (JWT) también en Authorization.
+      headers: { apikey: clave, ...(clave.startsWith("sb_") ? {} : { authorization: `Bearer ${clave}` }), "content-type": "application/json" },
       body: JSON.stringify({ expiresIn: 60 })
     });
     const d = await r.json().catch(() => ({}));
