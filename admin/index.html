@@ -9,6 +9,14 @@
 </head>
 <body>
   <!-- Panel de gestión (Sveltia CMS). Guarda los cambios como commits en GitHub (rama main) y Netlify publica solo. -->
+  <script>
+    // Sin sesión: a la pantalla de acceso de Aured (usuario y contraseña), en esta misma ventana.
+    (() => {
+      let u = null;
+      try { u = JSON.parse(localStorage.getItem("sveltia-cms.user") || "null"); } catch (e) {}
+      if (!u || !u.token) location.replace("/api/panel-acceso");
+    })();
+  </script>
   <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
 </body>
 </html>
