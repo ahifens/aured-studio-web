@@ -143,10 +143,65 @@
       <ul>${t.incluye.map(i => `<li>${icon("check")}${esc(i)}</li>`).join("")}</ul>
       <div class="tpl__foot">
         <div class="tpl__price"><strong>${eur(t.precio)}</strong><span>+ IVA</span></div>
-        <a class="btn btn--primary btn--sm" href="encargar.html?plantilla=${encodeURIComponent(t.slug)}">La quiero</a>
+        ${t.venta
+          ? `<button class="btn btn--primary btn--sm" type="button" data-comprar="${esc(t.slug)}">Comprar</button>`
+          : `<a class="btn btn--primary btn--sm" href="encargar.html?plantilla=${encodeURIComponent(t.slug)}">La quiero</a>`}
       </div>
     </article>`;
   };
+
+  /* Compra de plantillas: confirmación (derecho de desistimiento) y paso a Stripe Checkout por /api/comprar */
+  let buyDlg;
+  const buyDialog = t => {
+    if (!buyDlg) {
+      buyDlg = d.createElement("dialog");
+      buyDlg.className = "buy";
+      buyDlg.setAttribute("aria-labelledby", "buy-title");
+      buyDlg.innerHTML = `
+        <form method="post" action="/api/comprar">
+          <input type="hidden" name="plantilla"><input type="hidden" name="idioma">
+          <h2 class="h3" id="buy-title">Comprar plantilla</h2>
+          <p class="buy__name"><strong></strong>: <span></span></p>
+          <p class="buy__price"><strong></strong> <span>IVA incluido</span></p>
+          <ul class="checks">
+            <li>${icon("check")}<span>Pago seguro con Stripe (tarjeta, Apple Pay, Google Pay).</span></li>
+            <li>${icon("check")}<span>Descarga al momento y enlace por email: vale 48 horas y 3 descargas.</span></li>
+          </ul>
+          <label class="buy__ok"><input type="checkbox" name="acepto" value="si" required>
+            <span>Quiero recibir la plantilla ahora y sé que, al ser contenido digital, una vez descargada pierdo el derecho de desistimiento. Acepto las <a href="legal.html#condiciones" target="_blank" rel="noopener">condiciones de venta</a>.</span></label>
+          <div class="buy__actions">
+            <button class="btn btn--secondary" type="button" value="cancel" data-close>Cancelar</button>
+            <button class="btn btn--accent" type="submit">Ir al pago ${icon("arrow")}</button>
+          </div>
+        </form>`;
+      d.body.append(buyDlg);
+      buyDlg.querySelector("[data-close]").addEventListener("click", () => buyDlg.close());
+      buyDlg.addEventListener("click", e => { if (e.target === buyDlg) buyDlg.close(); });
+      buyDlg.querySelector("form").addEventListener("submit", e => {
+        const b = e.target.querySelector('[type="submit"]'); b.disabled = true; b.setAttribute("aria-busy", "true");
+      });
+    }
+    const f = buyDlg.querySelector("form");
+    f.reset();
+    f.querySelector('[type="submit"]').disabled = false;
+    f.plantilla.value = t.slug;
+    f.idioma.value = (window.auredI18n && auredI18n.lang) || "es";
+    buyDlg.querySelector(".buy__name strong").textContent = t.nombre;
+    buyDlg.querySelector(".buy__name span").textContent = t.resumen;
+    buyDlg.querySelector(".buy__price strong").textContent = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(Math.round(t.precio * 121) / 100);
+    buyDlg.showModal();
+  };
+  d.addEventListener("click", e => {
+    const b = e.target.closest("[data-comprar]"); if (!b) return;
+    const t = (window.AURED?.plantillas || []).find(x => x.slug === b.dataset.comprar);
+    if (t) buyDialog(t);
+  });
+  // Al volver de Stripe sin pagar
+  if (new URLSearchParams(location.search).get("compra") === "cancelada") {
+    const n = d.createElement("p"); n.className = "notice"; n.setAttribute("role", "status");
+    n.textContent = "Has cancelado el pago. No se te ha cobrado nada.";
+    d.querySelector("#main .container")?.prepend(n);
+  }
 
   /* Mosaico del titular: rellena cada hueco con teselas que encajan */
   const fillMosaic = () => d.querySelectorAll(".mosaic").forEach((m, k) => {
