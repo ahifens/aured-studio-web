@@ -21,4 +21,3 @@
   for = "/assets/img/*"
   [headers.values]
     Cache-Control = "public, max-age=86400"
-
