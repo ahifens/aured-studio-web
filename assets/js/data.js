@@ -18,7 +18,7 @@ window.AURED = {
       tags: ["Tienda online"], anio: "2026", url: "https://rupestore-1.onrender.com/", dominio: "rupestore-1.onrender.com", imagen: "assets/img/rupestore.webp" },
     { slug: "crn", titulo: "CRN", cliente: "Comunidad gamer", tipo: "plataforma",
       resumen: "Comunidad con cuentas, ranking y torneos. Cada perfil se vincula con Discord, Steam, Epic Games, GOG y Twitch.",
-      tags: ["Plataforma web", "Comunidad"], anio: "2026", imagen: "assets/img/crn.webp" },
+      tags: ["Plataforma web", "Comunidad"], anio: "2026", estado: "Lanzamiento en 2027", imagen: "assets/img/crn.webp" },
     { slug: "finapocket", titulo: "FinaPocket", cliente: "Producto propio", tipo: "app",
       resumen: "App de finanzas personales y familiares. Diseño, desarrollo y producto.",
       tags: ["App", "Producto"], anio: "2026", estado: "En desarrollo", url: "#finapocket" }
