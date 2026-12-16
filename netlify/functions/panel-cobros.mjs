@@ -1,8 +1,10 @@
-// Cobros del panel (/admin/cobros/): todos los pagos de plantillas, agrupados por plantilla.
+// Cobros del panel (/admin/cobros/): pagos de plantillas agrupados por plantilla, y pagos de webs a medida.
 //
-// Los datos salen de Stripe (pagos completados de Stripe Checkout). Cada pago de una plantilla debe
-// llevar en Checkout los metadatos `plantilla` (slug, p. ej. «nucleo»); si no, se usa el nombre de
-// la línea de pedido. Solo responde a quien tenga la sesión del panel (el mismo token de GitHub que
+// Los datos salen de Stripe (pagos completados de Stripe Checkout). Metadatos en cada Checkout:
+//   - plantilla: `plantilla` (slug, p. ej. «nucleo»); si falta, se usa el nombre de la línea de pedido.
+//   - web a medida: `tipo: personalizado`, `web` (nombre de la web) y `cliente`.
+// Los cobros a medida que no pasan por Stripe (transferencia, Bizum…) se apuntan a mano en el panel
+// (datos/cobros-personalizados.json) y la página los suma a estos. Solo responde a quien tenga la sesión del panel (el mismo token de GitHub que
 // entrega /api/panel-acceso), así nadie de fuera puede ver los cobros.
 //
 // Variables de entorno (Netlify > Project configuration > Environment variables):
@@ -56,7 +58,7 @@ async function sesionesPagadas(clave, gte) {
 // Agrupa por plantilla: unidades, precio base por unidad (sin IVA) y total cobrado (con IVA).
 export function agrupar(sesiones) {
   const filas = new Map();
-  for (const s of sesiones) {
+  for (const s of sesiones.filter(s => s.metadata?.tipo !== "personalizado")) {
     const lineas = s.line_items?.data || [];
     const unidades = lineas.reduce((n, l) => n + (l.quantity || 0), 0) || 1;
     const clave = (s.metadata?.plantilla || lineas[0]?.description || "Sin nombre").trim();
@@ -76,6 +78,20 @@ export function agrupar(sesiones) {
     .sort((a, b) => b.total - a.total);
 }
 
+// Webs a medida cobradas por Stripe: una fila por pago.
+export function personalizados(sesiones) {
+  return sesiones
+    .filter(s => s.metadata?.tipo === "personalizado")
+    .map(s => ({
+      web: (s.metadata?.web || s.line_items?.data?.[0]?.description || "Web a medida").trim(),
+      cliente: (s.metadata?.cliente || s.customer_details?.name || "").trim(),
+      total: Math.round(s.amount_total || 0) / 100,
+      fecha: new Date((s.created || 0) * 1000).toISOString().slice(0, 10),
+      origen: "Stripe"
+    }))
+    .sort((a, b) => b.fecha.localeCompare(a.fecha));
+}
+
 export default async (req) => {
   const { PANEL_GITHUB_TOKEN, STRIPE_SECRET_KEY } = process.env;
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
@@ -83,7 +99,7 @@ export default async (req) => {
     await new Promise(r => setTimeout(r, 800));
     return json({ error: "Sesión no válida. Vuelve a entrar al panel." }, 401);
   }
-  if (!STRIPE_SECRET_KEY) return json({ configurado: false, filas: [] });
+  if (!STRIPE_SECRET_KEY) return json({ configurado: false, filas: [], personalizados: [] });
 
   const periodo = new URL(req.url).searchParams.get("periodo") || "todo";
   try {
@@ -93,8 +109,9 @@ export default async (req) => {
       modoPrueba: STRIPE_SECRET_KEY.includes("_test_"),
       iva: IVA,
       periodo,
-      pagos: sesiones.length,
-      filas: agrupar(sesiones)
+      pagos: sesiones.filter(s => s.metadata?.tipo !== "personalizado").length,
+      filas: agrupar(sesiones),
+      personalizados: personalizados(sesiones)
     });
   } catch (e) {
     return json({ configurado: true, error: `No se pudieron leer los cobros de Stripe: ${e.message}` }, 502);

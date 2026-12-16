@@ -10,6 +10,8 @@
     :root{color-scheme:light dark;--ink:#0a0b10;--bg:#f6f7f9;--card:#fff;--line:#e3e6ec;--accent:#2a4bf2;--muted:#5b6170;--err:#b91c1c;--aviso:#fff7e0;--aviso-ink:#7a5200}
     @media (prefers-color-scheme:dark){:root{--accent:#4064ff;--ink:#f6f7f9;--bg:#0b0d12;--card:#141821;--line:#262c38;--muted:#9aa1b0;--err:#f87171;--aviso:#2a2410;--aviso-ink:#f2d27a}}
     *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    main>*,section>*{min-width:0}
     body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
     a{color:var(--accent)}
     main{max-width:60rem;margin:0 auto;padding:1.25rem 1rem 3rem;display:grid;gap:1.25rem}
@@ -28,16 +30,25 @@
     thead th{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line)}
     tbody tr+tr>*{border-top:1px solid var(--line)}
     tfoot td{border-top:2px solid var(--ink);font-weight:700}
+    .solo-movil{display:none!important}@media (max-width:640px){.solo-movil{display:block!important}}
     .sub{display:block;font-size:.8125rem;color:var(--muted);font-weight:400}
     .aviso{background:var(--aviso);color:var(--aviso-ink);border-radius:.75rem;padding:1rem 1.25rem;font-size:.9375rem}
     .aviso p{margin:.25rem 0}
     .err{color:var(--err)}
     .vacio{padding:2.5rem 1.25rem;text-align:center;color:var(--muted)}
+    .apartados{display:flex;gap:.25rem;border-bottom:1px solid var(--line)}
+    .apartados button{font:inherit;font-weight:600;padding:.6rem 1rem;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--muted);cursor:pointer}
+    .apartados button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+    .apartados button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:.375rem .375rem 0 0}
+    .apartados .cifra{display:block;font-size:.8125rem;font-weight:400;color:var(--muted)}
+    .cabecera{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;justify-content:space-between;padding:1rem 1.25rem 0}
+    .cabecera h2{font-size:1rem;margin:0}
+    .boton{font:inherit;font-size:.875rem;font-weight:600;padding:.45rem .9rem;border-radius:.5rem;background:var(--accent);color:#fff;text-decoration:none;border:0;cursor:pointer}
+    @media (max-width:640px){.col-fecha{display:none}th,td{padding:.7rem .6rem;font-size:.9375rem}caption,.cabecera{padding-left:.75rem;padding-right:.75rem}thead th{font-size:.6875rem;letter-spacing:.03em}}
     .enlace{font:inherit;background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer}
   </style>
 </head>
 <body>
-
   <main>
     <div class="barra">
       <p id="resumen">Cargando cobros…</p>
@@ -48,18 +59,41 @@
       </div>
     </div>
 
-    <div id="aviso" hidden></div>
-
-    <div class="tarjeta">
-      <table>
-        <caption id="titulo">Cobros por plantilla</caption>
-        <thead>
-          <tr><th scope="col">Plantilla</th><th scope="col">Unidades</th><th scope="col">Precio / unidad</th><th scope="col">Total (€)</th></tr>
-        </thead>
-        <tbody id="filas"><tr><td colspan="4" class="vacio">Cargando…</td></tr></tbody>
-        <tfoot id="pie" hidden></tfoot>
-      </table>
+    <div class="apartados" role="tablist" aria-label="Tipo de cobro">
+      <button type="button" role="tab" id="tab-plantillas" aria-controls="ap-plantillas" aria-selected="true">Plantillas<span class="cifra" id="cifra-plantillas">–</span></button>
+      <button type="button" role="tab" id="tab-medida" aria-controls="ap-medida" aria-selected="false" tabindex="-1">Webs a medida<span class="cifra" id="cifra-medida">–</span></button>
     </div>
+
+    <section id="ap-plantillas" role="tabpanel" aria-labelledby="tab-plantillas" style="display:grid;gap:1.25rem">
+      <div id="aviso" hidden></div>
+      <div class="tarjeta">
+        <table>
+          <caption id="titulo">Cobros por plantilla</caption>
+          <thead>
+            <tr><th scope="col">Plantilla</th><th scope="col">Unidades</th><th scope="col">Precio / unidad</th><th scope="col">Total (€)</th></tr>
+          </thead>
+          <tbody id="filas"><tr><td colspan="4" class="vacio">Cargando…</td></tr></tbody>
+          <tfoot id="pie" hidden></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <section id="ap-medida" role="tabpanel" aria-labelledby="tab-medida" style="display:grid;gap:.75rem" hidden>
+      <div class="tarjeta">
+        <div class="cabecera">
+          <h2>Cobros de webs a medida</h2>
+          <a class="boton" id="anadir" href="/admin/#/collections/cobros/entries/personalizados" target="_top">Apuntar un cobro</a>
+        </div>
+        <table>
+          <thead>
+            <tr><th scope="col">Web</th><th scope="col" style="text-align:left">Cliente</th><th scope="col" class="col-fecha">Fecha</th><th scope="col">Total (€)</th></tr>
+          </thead>
+          <tbody id="filas-medida"><tr><td colspan="4" class="vacio">Cargando…</td></tr></tbody>
+          <tfoot id="pie-medida" hidden></tfoot>
+        </table>
+      </div>
+      <p style="margin:0;color:var(--muted);font-size:.875rem">Aquí salen los cobros a medida pagados por Stripe y los que apuntas tú en el panel (transferencia, Bizum…). Total con IVA.</p>
+    </section>
   </main>
 
   <script src="/assets/js/data.js"></script>
@@ -73,18 +107,41 @@
     try { sesion = JSON.parse(localStorage.getItem("sveltia-cms.user") || "null"); } catch (e) {}
     if (!sesion || !sesion.token) { window.top.location.replace("/api/panel-acceso"); return; }
 
+    const REPO = "ahifens/aured-studio-web", ARCHIVO = "datos/cobros-personalizados.json";
     const eur = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
+    const fechaES = f => f ? f.split("-").reverse().join("/") : "";
     const pct = iva => `${Math.round(iva * 100)} %`;
     const nombres = Object.fromEntries(((window.AURED && AURED.plantillas) || []).map(p => [p.slug, p.nombre]));
     const nombre = k => nombres[k] || k;
-    const esc = s => String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     const $ = id => document.getElementById(id);
+    const suma = (l, k) => l.reduce((n, f) => n + (Number(f[k]) || 0), 0);
     const textoPeriodo = { mes: "este mes", anio: "este año", todo: "desde el principio" };
 
+    // Apartados (pestañas)
+    const tabs = [["tab-plantillas", "ap-plantillas"], ["tab-medida", "ap-medida"]];
+    function abrir(id) {
+      tabs.forEach(([t, p]) => {
+        const on = t === id;
+        $(t).setAttribute("aria-selected", on); $(t).tabIndex = on ? 0 : -1; $(p).hidden = !on;
+      });
+      try { sessionStorage.setItem("cobros-apartado", id); } catch (e) {}
+    }
+    tabs.forEach(([t], i) => {
+      $(t).addEventListener("click", () => abrir(t));
+      $(t).addEventListener("keydown", e => {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        const sig = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length][0];
+        abrir(sig); $(sig).focus();
+      });
+    });
+    try { const a = sessionStorage.getItem("cobros-apartado"); if (a && $(a)) abrir(a); } catch (e) {}
+
+    // ---- Plantillas ----
     function pintar(filas, iva, { ejemplo = false } = {}) {
       $("titulo").textContent = ejemplo ? "Ejemplo (datos inventados, no son cobros reales)" : "Cobros por plantilla";
       if (!filas.length) {
-        $("filas").innerHTML = `<tr><td colspan="4" class="vacio">Todavía no hay cobros en este periodo.</td></tr>`;
+        $("filas").innerHTML = `<tr><td colspan="4" class="vacio">Todavía no hay cobros de plantillas en este periodo.</td></tr>`;
         $("pie").hidden = true;
         return;
       }
@@ -95,52 +152,95 @@
           <td>${eur.format(f.precioUnidad)} + ${pct(iva)}<span class="sub">${eur.format(f.precioUnidad * (1 + iva))} con IVA</span></td>
           <td>${eur.format(f.total)}<span class="sub">base ${eur.format(f.base)}</span></td>
         </tr>`).join("");
-      const u = filas.reduce((n, f) => n + f.unidades, 0);
-      const base = filas.reduce((n, f) => n + f.base, 0);
-      const total = filas.reduce((n, f) => n + f.total, 0);
-      $("pie").innerHTML = `<tr><td>Total</td><td>${u}</td><td></td><td>${eur.format(total)}<span class="sub">base ${eur.format(base)} · IVA ${eur.format(total - base)}</span></td></tr>`;
+      const base = suma(filas, "base"), total = suma(filas, "total");
+      $("pie").innerHTML = `<tr><td>Total</td><td>${suma(filas, "unidades")}</td><td></td><td>${eur.format(total)}<span class="sub">base ${eur.format(base)} · IVA ${eur.format(total - base)}</span></td></tr>`;
       $("pie").hidden = false;
     }
 
     function aviso(html) { $("aviso").className = "aviso"; $("aviso").innerHTML = html; $("aviso").hidden = !html; }
 
-    // Datos de muestra para ver cómo quedará la tabla antes de tener pagos reales.
     function ejemplo() {
       const iva = 0.21;
       const fila = (plantilla, unidades, precio) => ({ plantilla, unidades, precioUnidad: precio,
         base: unidades * precio, total: Math.round(unidades * precio * (1 + iva) * 100) / 100 });
       pintar([fila("nucleo", 4, 59), fila("escaparate", 2, 99), fila("lanza", 3, 35)], iva, { ejemplo: true });
-      $("resumen").textContent = "Ejemplo con datos inventados.";
+    }
+
+    // ---- Webs a medida ----
+    function pintarMedida(lista) {
+      if (!lista.length) {
+        $("filas-medida").innerHTML = `<tr><td colspan="4" class="vacio">Todavía no hay cobros de webs a medida en este periodo.</td></tr>`;
+        $("pie-medida").hidden = true;
+        return;
+      }
+      $("filas-medida").innerHTML = lista.map(c => `
+        <tr>
+          <th scope="row" style="font-weight:500;text-align:left">${esc(c.web)}${c.nota ? `<span class="sub">${esc(c.nota)}</span>` : ""}<span class="sub solo-movil">${esc(fechaES(c.fecha))}</span></th>
+          <td style="text-align:left;white-space:normal">${esc(c.cliente)}</td>
+          <td class="col-fecha">${esc(fechaES(c.fecha))}<span class="sub">${esc(c.origen)}</span></td>
+          <td>${eur.format(Number(c.total) || 0)}</td>
+        </tr>`).join("");
+      $("pie-medida").innerHTML = `<tr><td>Total</td><td>${lista.length} ${lista.length === 1 ? "cobro" : "cobros"}</td><td class="col-fecha"></td><td>${eur.format(suma(lista, "total"))}</td></tr>`;
+      $("pie-medida").hidden = false;
+    }
+
+    // Cobros apuntados a mano en el panel: se leen de GitHub con la sesión (el archivo no se publica en la web).
+    async function apuntados() {
+      const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${ARCHIVO}?ref=main`, {
+        headers: { authorization: `Bearer ${sesion.token}`, accept: "application/vnd.github.raw+json" }, cache: "no-store"
+      });
+      if (r.status === 404) return [];
+      if (!r.ok) throw new Error(`GitHub respondió ${r.status}`);
+      const d = await r.json();
+      return (d.cobros || []).map(c => ({ ...c, fecha: String(c.fecha || "").slice(0, 10), origen: "Apuntado en el panel" }));
+    }
+
+    function enPeriodo(fecha, periodo) {
+      if (periodo === "todo") return true;
+      const hoy = new Date().toISOString().slice(0, 10);
+      return periodo === "mes" ? fecha.slice(0, 7) === hoy.slice(0, 7) : fecha.slice(0, 4) === hoy.slice(0, 4);
     }
 
     async function cargar(periodo) {
       document.querySelectorAll("[data-periodo]").forEach(b => b.setAttribute("aria-pressed", b.dataset.periodo === periodo));
       $("resumen").textContent = "Cargando cobros…";
-      let r, d;
-      try {
-        r = await fetch(`/api/panel-cobros?periodo=${encodeURIComponent(periodo)}`, { headers: { authorization: `Bearer ${sesion.token}` } });
-        d = await r.json();
-      } catch (e) {
-        d = { error: "No se pudo conectar. Revisa tu conexión y recarga." };
-      }
-      if (r && r.status === 401) { localStorage.removeItem("sveltia-cms.user"); window.top.location.replace("/api/panel-acceso"); return; }
-      if (d.error) {
-        aviso(`<p class="err">${esc(d.error)}</p>`);
-        $("resumen").textContent = "";
-        pintar([], 0.21);
-        return;
-      }
-      if (!d.configurado) {
+
+      const [stripe, manual] = await Promise.all([
+        fetch(`/api/panel-cobros?periodo=${encodeURIComponent(periodo)}`, { headers: { authorization: `Bearer ${sesion.token}` } })
+          .then(async r => ({ status: r.status, ...(await r.json()) }))
+          .catch(() => ({ error: "No se pudo conectar. Revisa tu conexión y recarga." })),
+        apuntados().then(l => ({ lista: l })).catch(e => ({ error: e.message }))
+      ]);
+      if (stripe.status === 401) { localStorage.removeItem("sveltia-cms.user"); window.top.location.replace("/api/panel-acceso"); return; }
+
+      // Plantillas
+      let totalPlantillas = 0;
+      if (stripe.error) {
+        aviso(`<p class="err">${esc(stripe.error)}</p>`); pintar([], 0.21);
+      } else if (!stripe.configurado) {
         aviso(`<p><strong>Los pagos de plantillas todavía no están conectados.</strong> Cuando la web cobre con Stripe, aquí aparecerá cada venta sola.</p>
           <p><button type="button" class="enlace" id="verEjemplo">Ver un ejemplo de cómo quedará</button></p>`);
         $("verEjemplo").addEventListener("click", ejemplo);
-        $("resumen").textContent = "";
         pintar([], 0.21);
-        return;
+      } else {
+        aviso(stripe.modoPrueba ? `<p>Stripe está en <strong>modo de prueba</strong>: estos cobros no son dinero real.</p>` : "");
+        pintar(stripe.filas, stripe.iva);
+        totalPlantillas = suma(stripe.filas, "total");
       }
-      aviso(d.modoPrueba ? `<p>Stripe está en <strong>modo de prueba</strong>: estos cobros no son dinero real.</p>` : "");
-      $("resumen").textContent = `${d.pagos} ${d.pagos === 1 ? "pago" : "pagos"} ${textoPeriodo[periodo] || ""}. Precios sin IVA + ${pct(d.iva)}; el total es lo cobrado con IVA.`;
-      pintar(d.filas, d.iva);
+      $("cifra-plantillas").textContent = stripe.configurado && !stripe.error ? eur.format(totalPlantillas) : "–";
+
+      // Webs a medida
+      const medida = [...(stripe.personalizados || []), ...(manual.lista || [])]
+        .filter(c => enPeriodo(c.fecha || "", periodo))
+        .sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
+      if (manual.error) {
+        $("filas-medida").innerHTML = `<tr><td colspan="4" class="vacio err">No se pudieron leer los cobros apuntados (${esc(manual.error)}).</td></tr>`;
+        $("pie-medida").hidden = true;
+      } else pintarMedida(medida);
+      const totalMedida = suma(medida, "total");
+      $("cifra-medida").textContent = eur.format(totalMedida);
+
+      $("resumen").textContent = `Total cobrado ${textoPeriodo[periodo] || ""}: ${eur.format(totalPlantillas + totalMedida)} (con IVA).`;
     }
 
     document.querySelectorAll("[data-periodo]").forEach(b => b.addEventListener("click", () => cargar(b.dataset.periodo)));
