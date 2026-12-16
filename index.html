@@ -120,11 +120,8 @@
           <span class="eyebrow">Trabajos</span>
           <h2 class="h2">Webs que hemos creado.</h2>
         </div>
-        <div class="filters" role="group" aria-label="Filtrar trabajos" data-filter="#work-list">
+        <div class="filters" role="group" aria-label="Filtrar trabajos" data-filter="#work-list" id="work-filters">
           <button type="button" data-value="todas" aria-pressed="true">Todos</button>
-          <button type="button" data-value="plataforma" aria-pressed="false">Plataformas</button>
-          <button type="button" data-value="tienda" aria-pressed="false">Tiendas</button>
-          <button type="button" data-value="app" aria-pressed="false">Apps</button>
         </div>
       </div>
       <div class="grid grid--3" id="work-list"></div>
@@ -224,9 +221,23 @@
 <script src="assets/js/site.js"></script>
 <script>
   const A = window.AURED;
-  document.getElementById("work-list").innerHTML = A.proyectos.map(auredWorkCard).join("");
   document.getElementById("tpl-featured").innerHTML = A.plantillas.slice(0, 3).map(auredTplCard).join("");
-  document.querySelectorAll("#work-list .reveal, #tpl-featured .reveal").forEach(auredReveal);
+  document.querySelectorAll("#tpl-featured .reveal").forEach(auredReveal);
+
+  /* Trabajos: se publican desde /admin/ (content/trabajos.json) */
+  const TIPOS = { plataforma: "Plataformas", tienda: "Tiendas", app: "Apps", corporativa: "Corporativas", landing: "Landings", portfolio: "Portfolios", otro: "Otros" };
+  const list = document.getElementById("work-list");
+  fetch("content/trabajos.json", { cache: "no-cache" })
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(({ proyectos = [] }) => {
+      const vis = proyectos.filter(p => p.visible !== false && p.titulo);
+      list.innerHTML = vis.map(auredWorkCard).join("");
+      list.querySelectorAll(".reveal").forEach(auredReveal);
+      const usados = Object.keys(TIPOS).filter(t => vis.some(p => p.tipo === t));
+      document.getElementById("work-filters").insertAdjacentHTML("beforeend",
+        usados.length > 1 ? usados.map(t => `<button type="button" data-value="${t}" aria-pressed="false">${TIPOS[t]}</button>`).join("") : "");
+    })
+    .catch(() => { list.innerHTML = '<p class="muted">No se han podido cargar los trabajos. Recarga la página.</p>'; });
 </script>
 <script src="assets/js/motion.js"></script>
 </body>

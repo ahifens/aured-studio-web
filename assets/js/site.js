@@ -105,10 +105,10 @@
       <div class="work__media">${p.imagen ? `<img src="${esc(p.imagen)}" alt="" loading="lazy">` :
         `<div class="work__ph" aria-hidden="true">${p.dominio ? `<div class="browser__url" style="margin:0 0 .25rem;flex:none">${esc(p.dominio)}</div>` : ""}<div class="mock__bar" style="width:30%"></div><div class="mock__title" style="height:1rem;width:70%"></div><div class="mock__bar" style="width:90%"></div><div class="mock__bar" style="width:60%"></div><div class="mock__bar mock__bar--accent" style="width:5rem;height:1.25rem;margin-top:.25rem"></div></div>`}</div>
       <div class="work__body">
-        <div class="work__meta"><span>${esc(p.cliente)}</span><span class="mono">${esc(p.anio)}</span></div>
+        <div class="work__meta"><span>${esc(p.cliente)}</span><span class="mono">${esc(p.anio || "")}</span></div>
         <h3 class="h3">${esc(p.titulo)}${/^https?:/.test(p.url) ? ' <span class="sr-only">(abre en otra pestaña)</span>' : ""}</h3>
         <p>${esc(p.resumen)}</p>
-        <div class="tags">${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}${p.estado ? `<span class="tag tag--accent">${esc(p.estado)}</span>` : ""}${p.ejemplo ? '<span class="tag tag--warning">Ejemplo</span>' : ""}</div>
+        <div class="tags">${(p.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}${p.estado ? `<span class="tag tag--accent">${esc(p.estado)}</span>` : ""}${p.ejemplo ? '<span class="tag tag--warning">Ejemplo</span>' : ""}</div>
       </div>
     </${p.url ? "a" : "article"}>`;
 
