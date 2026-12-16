@@ -239,7 +239,11 @@ a:hover { color: var(--color-accent-hover); }
 .footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .625rem; }
 .footer a { color: var(--color-text-secondary); text-decoration: none; }
 .footer a:hover { color: var(--color-text-primary); }
-.footer__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-12); padding-top: var(--space-6); border-top: 1px solid var(--color-border-subtle); color: var(--color-text-tertiary); font-size: .8125rem; }
+.footer__bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-12); padding-top: var(--space-6); border-top: 1px solid var(--color-border-subtle); color: var(--color-text-tertiary); font-size: .8125rem; }
+.footer__copy { display: inline-flex; align-items: center; gap: .5rem; }
+.footer__panel { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: .375rem; opacity: .55; transition: opacity .2s, background-color .2s; }
+.footer__panel svg { width: .875rem; height: .875rem; }
+.footer__panel:hover, .footer__panel:focus-visible { opacity: 1; background: var(--color-bg-muted); }
 
 /* Revelado al hacer scroll */
 .reveal { opacity: 0; transform: translateY(12px); transition: opacity var(--motion-slower) var(--ease-enter), transform var(--motion-slower) var(--ease-enter); }
