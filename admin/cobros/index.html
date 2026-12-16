@@ -45,6 +45,13 @@
     .cabecera h2{font-size:1rem;margin:0}
     .boton{font:inherit;font-size:.875rem;font-weight:600;padding:.45rem .9rem;border-radius:.5rem;background:var(--accent);color:#fff;text-decoration:none;border:0;cursor:pointer}
     @media (max-width:640px){.col-fecha{display:none}th,td{padding:.7rem .6rem;font-size:.9375rem}caption,.cabecera{padding-left:.75rem;padding-right:.75rem}thead th{font-size:.6875rem;letter-spacing:.03em}}
+    .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    .acciones{width:1%;padding-left:.25rem}
+    .borrar{font:inherit;font-size:.8125rem;padding:.3rem .6rem;border:1px solid var(--line);border-radius:.375rem;background:transparent;color:var(--muted);cursor:pointer}
+    .borrar:hover{color:var(--err);border-color:var(--err)}
+    .borrar.si{background:var(--err);border-color:var(--err);color:#fff}
+    .borrar:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+    .confirmar{display:inline-flex;gap:.35rem;align-items:center;font-size:.8125rem}
     .enlace{font:inherit;background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer}
   </style>
 </head>
@@ -86,9 +93,9 @@
         </div>
         <table>
           <thead>
-            <tr><th scope="col">Web</th><th scope="col" style="text-align:left">Cliente</th><th scope="col" class="col-fecha">Fecha</th><th scope="col">Total (€)</th></tr>
+            <tr><th scope="col">Web</th><th scope="col" style="text-align:left">Cliente</th><th scope="col" class="col-fecha">Fecha</th><th scope="col">Total (€)</th><th scope="col"><span class="oculto">Acciones</span></th></tr>
           </thead>
-          <tbody id="filas-medida"><tr><td colspan="4" class="vacio">Cargando…</td></tr></tbody>
+          <tbody id="filas-medida"><tr><td colspan="5" class="vacio">Cargando…</td></tr></tbody>
           <tfoot id="pie-medida" hidden></tfoot>
         </table>
       </div>
@@ -168,8 +175,9 @@
 
     // ---- Webs a medida ----
     function pintarMedida(lista) {
+      ultimaLista = lista;
       if (!lista.length) {
-        $("filas-medida").innerHTML = `<tr><td colspan="4" class="vacio">Todavía no hay cobros de webs a medida en este periodo.</td></tr>`;
+        $("filas-medida").innerHTML = `<tr><td colspan="5" class="vacio">Todavía no hay cobros de webs a medida en este periodo.</td></tr>`;
         $("pie-medida").hidden = true;
         return;
       }
@@ -179,21 +187,67 @@
           <td style="text-align:left;white-space:normal">${esc(c.cliente)}</td>
           <td class="col-fecha">${esc(fechaES(c.fecha))}<span class="sub">${esc(c.origen)}</span></td>
           <td>${eur.format(Number(c.total) || 0)}</td>
+          <td class="acciones">${c._i !== undefined
+            ? `<button type="button" class="borrar" data-i="${c._i}" aria-label="Borrar el cobro de ${esc(c.web)}">Borrar</button>`
+            : `<span class="sub" title="Los pagos de Stripe se gestionan (y se devuelven) en Stripe">Stripe</span>`}</td>
         </tr>`).join("");
-      $("pie-medida").innerHTML = `<tr><td>Total</td><td>${lista.length} ${lista.length === 1 ? "cobro" : "cobros"}</td><td class="col-fecha"></td><td>${eur.format(suma(lista, "total"))}</td></tr>`;
+      $("pie-medida").innerHTML = `<tr><td>Total</td><td>${lista.length} ${lista.length === 1 ? "cobro" : "cobros"}</td><td class="col-fecha"></td><td>${eur.format(suma(lista, "total"))}</td><td></td></tr>`;
       $("pie-medida").hidden = false;
     }
 
-    // Cobros apuntados a mano en el panel: se leen de GitHub con la sesión (el archivo no se publica en la web).
-    async function apuntados() {
-      const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${ARCHIVO}?ref=main`, {
-        headers: { authorization: `Bearer ${sesion.token}`, accept: "application/vnd.github.raw+json" }, cache: "no-store"
-      });
-      if (r.status === 404) return [];
+    // Cobros apuntados a mano en el panel: se leen y guardan en GitHub con la sesión (el archivo no se publica en la web).
+    const API = `https://api.github.com/repos/${REPO}/contents/${ARCHIVO}`;
+    const gh = { authorization: `Bearer ${sesion.token}`, accept: "application/vnd.github+json" };
+    const deB64 = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, "")), ch => ch.charCodeAt(0)));
+    const aB64 = t => { let bin = ""; new TextEncoder().encode(t).forEach(b => { bin += String.fromCharCode(b); }); return btoa(bin); };
+
+    async function leerArchivo() {
+      const r = await fetch(`${API}?ref=main&t=${Date.now()}`, { headers: gh, cache: "no-store" });
+      if (r.status === 404) return { sha: null, datos: { cobros: [] } };
       if (!r.ok) throw new Error(`GitHub respondió ${r.status}`);
       const d = await r.json();
-      return (d.cobros || []).map(c => ({ ...c, fecha: String(c.fecha || "").slice(0, 10), origen: "Apuntado en el panel" }));
+      return { sha: d.sha, datos: JSON.parse(deB64(d.content)) };
     }
+
+    async function apuntados() {
+      const { datos } = await leerArchivo();
+      return (datos.cobros || []).map((c, i) => ({ ...c, _i: i, fecha: String(c.fecha || "").slice(0, 10), origen: "Apuntado en el panel" }));
+    }
+
+    // Borra un cobro apuntado: quita la entrada del archivo y guarda un commit en GitHub (como el botón «Guardar» del panel).
+    async function borrar(i, original) {
+      const { sha, datos } = await leerArchivo();
+      const lista = datos.cobros || [];
+      const mismo = c => c && c.web === original.web && c.cliente === original.cliente && Number(c.total) === Number(original.total) && String(c.fecha || "").slice(0, 10) === original.fecha;
+      const pos = mismo(lista[i]) ? i : lista.findIndex(mismo);
+      if (pos < 0) throw new Error("Ese cobro ya no está: puede que se haya cambiado desde otro sitio. Recarga.");
+      lista.splice(pos, 1);
+      const r = await fetch(API, {
+        method: "PUT", headers: { ...gh, "content-type": "application/json" },
+        body: JSON.stringify({ message: `Panel: borrar cobro «${original.web}»`, content: aB64(JSON.stringify({ ...datos, cobros: lista }, null, 2) + "\n"), sha, branch: "main" })
+      });
+      if (!r.ok) throw new Error(r.status === 409 ? "El archivo ha cambiado mientras tanto. Recarga y vuelve a probar." : `GitHub respondió ${r.status}`);
+    }
+
+    // Botón «Borrar»: pide confirmación en la propia fila antes de borrar.
+    let ultimaLista = [];
+    $("filas-medida").addEventListener("click", async e => {
+      const b = e.target.closest("button"); if (!b) return;
+      const celda = b.closest("td");
+      if (b.classList.contains("borrar") && !b.classList.contains("si")) {
+        const i = Number(b.dataset.i);
+        celda.innerHTML = `<span class="confirmar">¿Borrar? <button type="button" class="borrar si" data-i="${i}">Sí</button><button type="button" class="borrar no" data-i="${i}">No</button></span>`;
+        celda.querySelector(".no").focus();
+        return;
+      }
+      if (b.classList.contains("no")) { pintarMedida(ultimaLista); return; }
+      if (b.classList.contains("si")) {
+        const i = Number(b.dataset.i), original = ultimaLista.find(c => c._i === i);
+        celda.innerHTML = `<span class="sub">Borrando…</span>`;
+        try { await borrar(i, original); await cargar(periodoActual); }
+        catch (err) { celda.innerHTML = `<span class="sub err">${esc(err.message)}</span>`; }
+      }
+    });
 
     function enPeriodo(fecha, periodo) {
       if (periodo === "todo") return true;
@@ -201,7 +255,9 @@
       return periodo === "mes" ? fecha.slice(0, 7) === hoy.slice(0, 7) : fecha.slice(0, 4) === hoy.slice(0, 4);
     }
 
+    let periodoActual = "todo";
     async function cargar(periodo) {
+      periodoActual = periodo;
       document.querySelectorAll("[data-periodo]").forEach(b => b.setAttribute("aria-pressed", b.dataset.periodo === periodo));
       $("resumen").textContent = "Cargando cobros…";
 
@@ -234,7 +290,7 @@
         .filter(c => enPeriodo(c.fecha || "", periodo))
         .sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
       if (manual.error) {
-        $("filas-medida").innerHTML = `<tr><td colspan="4" class="vacio err">No se pudieron leer los cobros apuntados (${esc(manual.error)}).</td></tr>`;
+        $("filas-medida").innerHTML = `<tr><td colspan="5" class="vacio err">No se pudieron leer los cobros apuntados (${esc(manual.error)}).</td></tr>`;
         $("pie-medida").hidden = true;
       } else pintarMedida(medida);
       const totalMedida = suma(medida, "total");
