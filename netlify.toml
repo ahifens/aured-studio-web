@@ -14,3 +14,9 @@
   for = "/assets/img/*"
   [headers.values]
     Cache-Control = "public, max-age=86400"
+
+# Fuentes auto-alojadas: no cambian nunca de contenido con el mismo nombre.
+[[headers]]
+  for = "/assets/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

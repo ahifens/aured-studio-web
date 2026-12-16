@@ -752,11 +752,11 @@
   const meta = d.querySelector('meta[name="description"]');
   const src = { title: d.title, desc: meta?.content };
 
-  /* Fuente japonesa solo si hace falta */
+  /* Fuente japonesa (auto-alojada) solo si hace falta */
   const jaFont = () => {
     if (d.getElementById("font-ja")) return;
     const l = d.createElement("link"); l.id = "font-ja"; l.rel = "stylesheet";
-    l.href = "https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap";
+    l.href = "/assets/css/fonts-ja.css";
     d.head.append(l);
   };
 
