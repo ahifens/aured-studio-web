@@ -5,9 +5,7 @@ backend:
   name: github
   repo: ahifens/aured-studio-web
   branch: main
-  # Acceso con usuario y contraseña: netlify/functions/panel-acceso.mjs
-  base_url: https://auredstudio.es
-  auth_endpoint: api/panel-acceso
+  # Acceso con usuario y contraseña: /api/panel-acceso (netlify/functions/panel-acceso.mjs)
   commit_messages:
     create: "Panel: crear {{collection}} «{{slug}}»"
     update: "Panel: actualizar trabajos"

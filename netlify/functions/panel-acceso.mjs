@@ -1,7 +1,7 @@
 // Acceso al panel (/admin/) con usuario y contraseña.
-// El panel (Sveltia CMS) abre esta página en una ventana emergente como si fuera el login de GitHub.
-// Si usuario y contraseña coinciden con las variables de entorno de Netlify, se entrega al panel
-// el token de GitHub guardado en PANEL_GITHUB_TOKEN. El token nunca está en el código.
+// /admin/ redirige aquí si no hay sesión. Si usuario y contraseña coinciden con las variables de
+// entorno de Netlify, se guarda en el navegador el token de GitHub de PANEL_GITHUB_TOKEN (como hace
+// el panel al entrar) y se vuelve a /admin/. Todo en la misma ventana. El token nunca está en el código.
 //
 // Variables de entorno (Netlify > Project configuration > Environment variables):
 //   PANEL_USUARIO, PANEL_CLAVE, PANEL_GITHUB_TOKEN
@@ -86,20 +86,11 @@ export default async (req) => {
     return formulario("Usuario o contraseña incorrectos.", usuario);
   }
 
-  // Protocolo de login de Decap/Sveltia CMS: la ventana avisa al panel y le entrega el token.
-  const origen = new URL(req.url).origin;
-  const mensaje = "authorization:github:success:" + JSON.stringify({ provider: "github", token: PANEL_GITHUB_TOKEN });
-  return pagina(`<div class="msg"><h1>Listo</h1><p>Ya puedes cerrar esta ventana.</p></div>`, `<script>
-(() => {
-  const origen = ${JSON.stringify(origen)}, mensaje = ${JSON.stringify(mensaje)};
-  if (!window.opener) return;
-  window.addEventListener("message", e => {
-    if (e.origin !== origen || e.data !== "authorizing:github") return;
-    window.opener.postMessage(mensaje, origen);
-    setTimeout(() => window.close(), 300);
-  });
-  window.opener.postMessage("authorizing:github", origen);
-})();
+  // Sesión en la misma ventana: guarda la sesión donde la lee el panel (Sveltia CMS) y vuelve a /admin/.
+  const sesion = JSON.stringify({ backendName: "github", token: PANEL_GITHUB_TOKEN });
+  return pagina(`<div class="msg"><h1>Entrando…</h1><p>Te llevamos al panel.</p></div>`, `<script>
+try { localStorage.setItem("sveltia-cms.user", ${JSON.stringify(sesion).replace(/</g, "\\u003c")}); } catch (e) {}
+location.replace("/admin/");
 </script>`);
 };
 
